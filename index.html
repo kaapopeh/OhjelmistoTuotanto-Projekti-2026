@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101820" />
+    <title>Mini Tower Defence</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">OHJELMISTOTUOTANNON PROJEKTI</p>
+          <h1>Mini Tower Defence</h1>
+        </div>
+        <div class="stats" aria-live="polite">
+          <span>❤️ <b id="lives">10</b></span>
+          <span>🪙 <b id="gold">100</b></span>
+          <span>🌊 Aalto <b id="wave">0</b></span>
+        </div>
+      </header>
+
+      <section class="layout">
+        <div class="board-wrap">
+          <canvas id="game" width="800" height="500" aria-label="Tower defence -pelikenttä"></canvas>
+          <div id="message" class="message" role="status">Rakenna puolustuksesi ja aloita aalto.</div>
+        </div>
+        <aside class="panel">
+          <h2>Puolustus</h2>
+          <button id="tower-button" class="tower-button" type="button">
+            <span class="tower-icon">✦</span>
+            <span><strong>Perustorni</strong><small>Hinta: 50 kolikkoa</small></span>
+            <span class="key">VALITSE</span>
+          </button>
+          <p id="selection-help" class="hint">Valitse torni ja klikkaa tyhjää ruutua polun vierestä.</p>
+          <button id="wave-button" class="primary" type="button">Aloita aalto</button>
+          <button id="reset-button" class="secondary" type="button">Aloita alusta</button>
+          <div class="rules">
+            <h3>Pelin tavoite</h3>
+            <p>Estä vihollisia pääsemästä reitin loppuun. Jokainen läpi päässyt vähentää elämiä yhdellä.</p>
+            <p>Vihollisen tuhoamisesta saat kolikoita. Rakenna torneja reitin viereen.</p>
+          </div>
+          <p class="credit">Prototyyppi · HTML, CSS ja JavaScript</p>
+        </aside>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
