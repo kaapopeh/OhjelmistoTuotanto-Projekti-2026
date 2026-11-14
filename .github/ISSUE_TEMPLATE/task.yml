@@ -1,0 +1,21 @@
+name: Muu tehtävä
+description: Refaktorointi, dokumentaatio, testit tai ylläpito
+body:
+  - type: markdown
+    attributes:
+      value: Lisää issueen tyyppilabel (`refactor`, `docs`, `test` tai `chore`).
+  - type: textarea
+    id: description
+    attributes:
+      label: Kuvaus
+      description: Mitä tehdään ja miksi?
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Hyväksymiskriteerit
+      value: |
+        - [ ]
+    validations:
+      required: true

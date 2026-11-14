@@ -1,0 +1,27 @@
+name: Ominaisuus
+description: Uusi ominaisuus tai parannus peliin
+title: "Add "
+labels: ["feature"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Kuvaus
+      description: Mitä tehdään ja miksi?
+      placeholder: Uusi torni, jolla on pitkä kantama mutta hidas tulinopeus.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Hyväksymiskriteerit
+      description: Milloin tehtävä on valmis? Katselmoija tarkistaa PR:n näitä vasten.
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Lisätiedot
+      description: Linkit, luonnokset tai toteutusideat.

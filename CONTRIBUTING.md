@@ -1,6 +1,63 @@
-# Git-käytännöt
+# Kehitysohjeet
 
-Ryhmän yhteiset säännöt Gitin ja GitHubin käyttöön. Tavoitteena on, että `main` pysyy aina toimivana ja jokainen muutos käy läpi koodikatselmoinnin.
+Ryhmän yhteiset säännöt tehtävienhallintaan sekä Gitin ja GitHubin käyttöön. Tavoitteena on, että kaikki työ näkyy taulussa, `main` pysyy aina toimivana ja jokainen muutos käy läpi koodikatselmoinnin.
+
+## Työnkulku lyhyesti
+
+1. Valitse taulusta tehtävä sarakkeesta *To do*, merkitse se itsellesi ja siirrä *In progress*.
+2. Luo haara: `feature/12-sniper-tower`.
+3. Avaa valmiista työstä PR, jonka kuvauksessa on `Closes #12`, ja siirrä kortti *In review*.
+4. Kun PR on hyväksytty ja mergetty, issue sulkeutuu ja kortti siirtyy automaattisesti *Done*.
+
+## Tehtävienhallinta
+
+Projektin tehtävät hallitaan GitHub Issuesilla ja repoon linkitetyllä GitHub Projects -taululla.
+
+### Issuet
+
+- Yksi tehtävä on yksi issue. Sopiva koko on 1–3 päivän työ, joka mahtuu yhteen haaraan ja PR:ään. Isot kokonaisuudet pilkotaan *sub-issueiksi*.
+- Kirjaa bugit ja ideat issueiksi heti, jotta mikään ei jää keskustelujen varaan.
+- Issue luodaan pohjasta: *Ominaisuus*, *Bugi* tai *Muu tehtävä*. Otsikko kirjoitetaan englanniksi ja kertoo, mitä tehdään, esim. *Add sniper tower*.
+- Jokaisessa issuessa on **hyväksymiskriteerit**, eli lista ehdoista, joiden täyttyessä tehtävä on valmis.
+- Tehtävää koskevat päätökset kirjataan issuen kommentteihin, vaikka niistä olisi sovittu muualla.
+
+### Labelit
+
+Jokaisella issuella on täsmälleen yksi tyyppilabel. Tyypit vastaavat haaratyyppejä.
+
+| Label | Käyttötarkoitus | Haara |
+| --- | --- | --- |
+| `feature` | Uusi ominaisuus | `feature/` |
+| `bug` | Virhe | `fix/` |
+| `refactor` | Koodin rakenteen parannus | `refactor/` |
+| `docs` | Dokumentaatio | `docs/` |
+| `test` | Testit | `test/` |
+| `chore` | Riippuvuudet, konfiguraatio ja ylläpito | `chore/` |
+
+Lisäksi käytössä ovat seuraavat labelit:
+
+- `priority: high` merkitsee kiireellisen tehtävän, joka tehdään ensin.
+- `good first issue` merkitsee helpon aloitustehtävän.
+- `discussion` merkitsee asian, josta sovitaan ryhmän kanssa ennen toteutusta.
+
+### Vastuuhenkilö
+
+- Kun aloitat tehtävän, merkitse se itsellesi (*Assignees*). Älä aloita tehtävää, jolla on jo tekijä.
+- Jos jätät tehtävän kesken, poista merkintä ja kirjoita issueen, mihin jäit.
+
+### Projects-taulu
+
+Taulun sarakkeet kuvaavat tehtävän tilaa:
+
+| Tila | Tarkoitus | Siirto |
+| --- | --- | --- |
+| *Backlog* | Kirjattu, ei vielä valittu tehtäväksi | automaattinen, kun issue luodaan |
+| *To do* | Sovittu tehtäväksi seuraavaksi | ryhmä yhdessä |
+| *In progress* | Työn alla | tekijä, kun haara luodaan |
+| *In review* | PR avattu ja odottaa katselmointia | tekijä, kun PR avataan |
+| *Done* | Mergetty `main`-haaraan | automaattinen |
+
+Issue suljetaan vasta, kun muutos on `main`-haarassa. Jos tehtävää ei tehdä, issue suljetaan valinnalla *Close as not planned* ja kommentissa kerrotaan syy.
 
 ## Perusperiaatteet
 
