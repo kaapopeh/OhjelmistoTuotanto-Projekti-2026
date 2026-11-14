@@ -23,6 +23,10 @@ Asenna riippuvuudet kerran komennolla `npm install` ja käynnistä kehityspalvel
 - `package.json` – kehityskomennot ja riippuvuudet
 - `TASKS.md` – projektin alustava tehtävälista
 
+## Git-käytännöt
+
+Haarojen nimeäminen, commit-viestit ja PR-käytännöt on kuvattu tiedostossa [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Jatkokehitys ryhmälle
 
 - Uudet tornityypit, päivitykset ja tasapainotus
