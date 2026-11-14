@@ -1,17 +1,17 @@
 # Kehitysohjeet
 
-Ryhmän yhteiset säännöt tehtävienhallintaan sekä Gitin ja GitHubin käyttöön. Tavoitteena on, että kaikki työ näkyy taulussa, `main` pysyy aina toimivana ja jokainen muutos käy läpi koodikatselmoinnin.
+Ryhmän yhteiset säännöt tehtävienhallintaan sekä Gitin ja GitHubin käyttöön. Tavoitteena on, että kaikki työ näkyy issueina, `main` pysyy aina toimivana ja jokainen muutos käy läpi koodikatselmoinnin.
 
 ## Työnkulku lyhyesti
 
-1. Valitse taulusta tehtävä sarakkeesta *To do*, merkitse se itsellesi ja siirrä *In progress*.
-2. Luo haara: `feature/12-sniper-tower`.
-3. Avaa valmiista työstä PR, jonka kuvauksessa on `Closes #12`, ja siirrä kortti *In review*.
-4. Kun PR on hyväksytty ja mergetty, issue sulkeutuu ja kortti siirtyy automaattisesti *Done*.
+1. Valitse avoin issue, jolla ei ole tekijää, ja merkitse se itsellesi.
+2. Luo haara: `feature/12-sniper-tower`. (12 kuvaa issuen numerota, näät sen issuesta)
+3. Avaa valmiista työstä PR, jonka kuvauksessa on `Closes #12` (#12 = issuen numero).
+4. Kun PR on hyväksytty ja mergetty, issue sulkeutuu automaattisesti.
 
 ## Tehtävienhallinta
 
-Projektin tehtävät hallitaan GitHub Issuesilla ja repoon linkitetyllä GitHub Projects -taululla.
+Projektin tehtävät hallitaan GitHub Issuesilla.
 
 ### Issuet
 
@@ -45,17 +45,18 @@ Lisäksi käytössä ovat seuraavat labelit:
 - Kun aloitat tehtävän, merkitse se itsellesi (*Assignees*). Älä aloita tehtävää, jolla on jo tekijä.
 - Jos jätät tehtävän kesken, poista merkintä ja kirjoita issueen, mihin jäit.
 
-### Projects-taulu
+### Tehtävän tila
 
-Taulun sarakkeet kuvaavat tehtävän tilaa:
+Tehtävän tila näkyy suoraan issuesta:
 
-| Tila | Tarkoitus | Siirto |
-| --- | --- | --- |
-| *Backlog* | Kirjattu, ei vielä valittu tehtäväksi | automaattinen, kun issue luodaan |
-| *To do* | Sovittu tehtäväksi seuraavaksi | ryhmä yhdessä |
-| *In progress* | Työn alla | tekijä, kun haara luodaan |
-| *In review* | PR avattu ja odottaa katselmointia | tekijä, kun PR avataan |
-| *Done* | Mergetty `main`-haaraan | automaattinen |
+| Tila | Miten näkyy |
+| --- | --- |
+| Vapaa | Avoin issue ilman tekijää |
+| Työn alla | Issuella on tekijä (*Assignee*) |
+| Katselmoinnissa | Issueen on linkitetty avoin PR (`Closes #12`) |
+| Valmis | Issue on suljettu, kun PR mergettiin |
+
+Seuraavaksi tehdään ensin `priority: high` -tehtävät. Vapaat tehtävät löytyvät haulla `is:open is:issue no:assignee`.
 
 Issue suljetaan vasta, kun muutos on `main`-haarassa. Jos tehtävää ei tehdä, issue suljetaan valinnalla *Close as not planned* ja kommentissa kerrotaan syy.
 
