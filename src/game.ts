@@ -188,7 +188,10 @@ function moveEnemy(enemy: Enemy, deltaTime: number): void {
     const progressRatio = enemy.progress / segmentLength;
     enemy.x = start.x + (end.x - start.x) * progressRatio;
     enemy.y = start.y + (end.y - start.y) * progressRatio;
-    if (enemy.progress >= segmentLength) enemy.segment += 1;
+    if (enemy.progress >= segmentLength) {
+      enemy.segment += 1;
+      enemy.progress = 0;
+    }
   }
 }
 
