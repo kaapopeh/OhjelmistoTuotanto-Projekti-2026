@@ -1,11 +1,62 @@
-import type { Enemy, Point, Projectile, Tower } from './types';
+import type { Enemy, Point, Projectile, Tower, TowerKind } from './types';
 
 const CELL_SIZE = 50;
-const TOWER_COST = 50;
-const TOWER_RANGE = 145;
+
+interface TowerStats {
+  name: string;
+  cost: number;
+  range: number;
+  damage: number;
+  cooldown: number;
+  projectileSpeed: number;
+  color: string;
+  icon: string;
+  summary: string;
+  hint: string;
+}
+
+const TOWER_TYPES: Record<TowerKind, TowerStats> = {
+  basic: {
+    name: 'Perustorni',
+    cost: 50,
+    range: 145,
+    damage: 1,
+    cooldown: 0.65,
+    projectileSpeed: 260,
+    color: '#9ce3b7',
+    icon: '✦',
+    summary: '50 vahinkoa · 50 kolikkoa',
+    hint: 'Keskikantama ja tekee 50 vahinkoa.',
+  },
+  long: {
+    name: 'Kaukotorni',
+    cost: 60,
+    range: 250,
+    damage: 0.7,
+    cooldown: 1.2,
+    projectileSpeed: 420,
+    color: '#8ec5ff',
+    icon: '◎',
+    summary: '35 vahinkoa · 60 kolikkoa',
+    hint: 'Ampuu pidemmälle, mutta tekee 35 vahinkoa.',
+  },
+  short: {
+    name: 'Lähitorni',
+    cost: 100,
+    range: 85,
+    damage: 2,
+    cooldown: 2,
+    projectileSpeed: 220,
+    color: '#ffb067',
+    icon: '✶',
+    summary: '100 vahinkoa · 100 kolikkoa',
+    hint: 'Yltää vain lähelle, mutta tekee 100 vahinkoa.',
+  },
+};
 const canvas = getElement<HTMLCanvasElement>('#game');
-const context = canvas.getContext('2d');
-if (!context) throw new Error('Selaimesi ei tue Canvas-piirtoa.');
+const drawingContext = canvas.getContext('2d');
+if (!drawingContext) throw new Error('Selaimesi ei tue Canvas-piirtoa.');
+const context: CanvasRenderingContext2D = drawingContext;
 
 const path: Point[] = [
   { x: 0, y: 4 }, { x: 3, y: 4 }, { x: 3, y: 1 },
@@ -23,19 +74,21 @@ let gold = 100;
 let lives = 10;
 let wave = 0;
 let isWaveRunning = false;
-let isPlacingTower = false;
+let selectedKind: TowerKind | null = null;
 let isGameOver = false;
 let lastFrameTime = 0;
 let enemiesToSpawn = 0;
 let spawnTimer = 0;
 let mouseCell: Point | null = null;
 
+const towerButtons = new Map<TowerKind, HTMLButtonElement>();
+
 const ui = {
   gold: getElement<HTMLElement>('#gold'),
   lives: getElement<HTMLElement>('#lives'),
   wave: getElement<HTMLElement>('#wave'),
   message: getElement<HTMLElement>('#message'),
-  towerButton: getElement<HTMLButtonElement>('#tower-button'),
+  towerList: getElement<HTMLElement>('#tower-list'),
   waveButton: getElement<HTMLButtonElement>('#wave-button'),
   selectionHelp: getElement<HTMLElement>('#selection-help'),
   resetButton: getElement<HTMLButtonElement>('#reset-button'),
@@ -105,24 +158,11 @@ function draw(): void {
   }
 
   drawPath();
-  for (const tower of towers) {
-    context.beginPath();
-    context.arc(tower.x, tower.y, 18, 0, Math.PI * 2);
-    context.fillStyle = '#182e2b';
-    context.fill();
-    context.strokeStyle = '#9ce3b7';
-    context.lineWidth = 3;
-    context.stroke();
-    context.fillStyle = '#9ce3b7';
-    context.font = 'bold 20px sans-serif';
-    context.textAlign = 'center';
-    context.textBaseline = 'middle';
-    context.fillText('✦', tower.x, tower.y);
-  }
+  for (const tower of towers) drawTower(tower);
   for (const projectile of projectiles) {
     context.beginPath();
     context.arc(projectile.x, projectile.y, 5, 0, Math.PI * 2);
-    context.fillStyle = '#ffe08a';
+    context.fillStyle = projectile.color;
     context.fill();
   }
   for (const enemy of enemies) {
@@ -136,12 +176,40 @@ function draw(): void {
     context.fillRect(enemy.x - 10, enemy.y - 17, 20 * Math.max(0, enemy.hp / enemy.maxHp), 3);
   }
 
-  if (isPlacingTower && mouseCell) {
-    context.beginPath();
-    context.arc(mouseCell.x * CELL_SIZE + 25, mouseCell.y * CELL_SIZE + 25, 18, 0, Math.PI * 2);
-    context.fillStyle = '#9ce3b744';
-    context.fill();
-  }
+  if (selectedKind && mouseCell) drawPlacementPreview(TOWER_TYPES[selectedKind]);
+}
+
+function drawTower(tower: Tower): void {
+  const type = TOWER_TYPES[tower.kind];
+  context.beginPath();
+  context.arc(tower.x, tower.y, 18, 0, Math.PI * 2);
+  context.fillStyle = '#182e2b';
+  context.fill();
+  context.strokeStyle = type.color;
+  context.lineWidth = 3;
+  context.stroke();
+  context.fillStyle = type.color;
+  context.font = 'bold 20px sans-serif';
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  context.fillText(type.icon, tower.x, tower.y);
+}
+
+function drawPlacementPreview(type: TowerStats): void {
+  if (!mouseCell) return;
+  const x = mouseCell.x * CELL_SIZE + CELL_SIZE / 2;
+  const y = mouseCell.y * CELL_SIZE + CELL_SIZE / 2;
+  context.beginPath();
+  context.arc(x, y, type.range, 0, Math.PI * 2);
+  context.fillStyle = `${type.color}22`;
+  context.fill();
+  context.strokeStyle = `${type.color}88`;
+  context.lineWidth = 2;
+  context.stroke();
+  context.beginPath();
+  context.arc(x, y, 18, 0, Math.PI * 2);
+  context.fillStyle = `${type.color}55`;
+  context.fill();
 }
 
 function isPathCell(cellX: number, cellY: number): boolean {
@@ -197,12 +265,20 @@ function moveEnemy(enemy: Enemy, deltaTime: number): void {
 
 function updateTowers(deltaTime: number): void {
   for (const tower of towers) {
+    const type = TOWER_TYPES[tower.kind];
     tower.cooldown -= deltaTime;
     if (tower.cooldown > 0) continue;
-    const target = enemies.find((enemy) => Math.hypot(enemy.x - tower.x, enemy.y - tower.y) < TOWER_RANGE);
+    const target = enemies.find((enemy) => Math.hypot(enemy.x - tower.x, enemy.y - tower.y) < type.range);
     if (!target) continue;
-    projectiles.push({ x: tower.x, y: tower.y, target, damage: 1, speed: 260 });
-    tower.cooldown = 0.65;
+    projectiles.push({
+      x: tower.x,
+      y: tower.y,
+      target,
+      damage: type.damage,
+      speed: type.projectileSpeed,
+      color: type.color,
+    });
+    tower.cooldown = type.cooldown;
   }
 }
 
@@ -271,15 +347,43 @@ function frame(time: number): void {
   requestAnimationFrame(frame);
 }
 
-ui.towerButton.addEventListener('click', () => {
+function selectTower(kind: TowerKind): void {
   if (isGameOver) return;
-  isPlacingTower = !isPlacingTower;
-  ui.towerButton.classList.toggle('selected', isPlacingTower);
-  ui.selectionHelp.textContent = isPlacingTower
-    ? `Klikkaa ruutua, johon haluat rakentaa. Hinta ${TOWER_COST} kolikkoa.`
+  selectedKind = selectedKind === kind ? null : kind;
+  for (const [buttonKind, button] of towerButtons) {
+    button.classList.toggle('selected', buttonKind === selectedKind);
+  }
+  const type = selectedKind ? TOWER_TYPES[selectedKind] : null;
+  ui.selectionHelp.textContent = type
+    ? `${type.hint} Hinta ${type.cost} kolikkoa. Klikkaa ruutua.`
     : 'Valitse torni ja klikkaa tyhjää ruutua polun vierestä.';
-  setMessage(isPlacingTower ? 'Valitse tornille paikka.' : 'Rakenna puolustuksesi ja aloita aalto.');
-});
+  setMessage(type ? `Valitse paikalle: ${type.name}.` : 'Rakenna puolustuksesi ja aloita aalto.');
+}
+
+function createTowerButtons(): void {
+  (Object.keys(TOWER_TYPES) as TowerKind[]).forEach((kind) => {
+    const type = TOWER_TYPES[kind];
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'tower-button';
+
+    const icon = document.createElement('span');
+    icon.className = `tower-icon ${kind}`;
+    icon.textContent = type.icon;
+
+    const label = document.createElement('span');
+    const name = document.createElement('strong');
+    name.textContent = type.name;
+    const detail = document.createElement('small');
+    detail.textContent = type.summary;
+    label.append(name, detail);
+
+    button.append(icon, label);
+    button.addEventListener('click', () => selectTower(kind));
+    ui.towerList.append(button);
+    towerButtons.set(kind, button);
+  });
+}
 
 canvas.addEventListener('mousemove', (event: MouseEvent) => {
   const bounds = canvas.getBoundingClientRect();
@@ -290,7 +394,8 @@ canvas.addEventListener('mousemove', (event: MouseEvent) => {
 });
 canvas.addEventListener('mouseleave', () => { mouseCell = null; });
 canvas.addEventListener('click', () => {
-  if (!isPlacingTower || !mouseCell) return;
+  if (!selectedKind || !mouseCell) return;
+  const type = TOWER_TYPES[selectedKind];
   const { x, y } = mouseCell;
   const center = { x: x * CELL_SIZE + CELL_SIZE / 2, y: y * CELL_SIZE + CELL_SIZE / 2 };
   if (x < 0 || x >= canvas.width / CELL_SIZE || y < 0 || y >= canvas.height / CELL_SIZE || isPathCell(x, y)) {
@@ -301,13 +406,13 @@ canvas.addEventListener('click', () => {
     setMessage('Tässä on jo torni.');
     return;
   }
-  if (gold < TOWER_COST) {
-    setMessage('Kolikot eivät riitä torniin.');
+  if (gold < type.cost) {
+    setMessage(`Kolikot eivät riitä. ${type.name} maksaa ${type.cost} kolikkoa.`);
     return;
   }
-  gold -= TOWER_COST;
-  towers.push({ ...center, cooldown: 0 });
-  setMessage('Torni rakennettu!');
+  gold -= type.cost;
+  towers.push({ ...center, kind: selectedKind, cooldown: 0 });
+  setMessage(`${type.name} rakennettu!`);
   updateUi();
 });
 
@@ -321,12 +426,13 @@ ui.resetButton.addEventListener('click', () => {
   wave = 0;
   isWaveRunning = false;
   isGameOver = false;
-  isPlacingTower = false;
-  ui.towerButton.classList.remove('selected');
+  selectedKind = null;
+  for (const button of towerButtons.values()) button.classList.remove('selected');
   ui.selectionHelp.textContent = 'Valitse torni ja klikkaa tyhjää ruutua polun vierestä.';
   setMessage('Rakenna puolustuksesi ja aloita aalto.');
   updateUi();
 });
 
+createTowerButtons();
 updateUi();
 requestAnimationFrame(frame);

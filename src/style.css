@@ -17,9 +17,13 @@ canvas { display:block; width:100%; height:auto; cursor:crosshair; }
 .message { position:absolute; left:50%; bottom:14px; transform:translateX(-50%); padding:8px 14px; border-radius:8px; color:#eef6ef; background:#101820d9; font-size:13px; white-space:nowrap; pointer-events:none; }
 .panel { background:#192529; border:1px solid #304347; border-radius:14px; padding:21px; display:flex; flex-direction:column; }
 h2 { font:600 20px 'Space Grotesk',sans-serif; margin-bottom:18px; }
+.tower-list { display:flex; flex-direction:column; gap:8px; }
 .tower-button { width:100%; display:flex; align-items:center; text-align:left; gap:11px; color:#f4f5ee; background:#223438; border:1px solid #45605c; border-radius:10px; padding:11px; cursor:pointer; }
 .tower-button.selected { border-color:#8bd2ab; box-shadow:0 0 0 2px #8bd2ab30; }
 .tower-icon { display:grid; place-items:center; flex:none; width:38px; height:38px; border-radius:9px; background:#31534a; color:#a2e5bd; font-size:22px; }
+.tower-icon.long { background:#1e3d5c; color:#8ec5ff; }
+.tower-icon.short { background:#5a3b24; color:#ffb067; }
+.tower-button > span:last-child { min-width:0; }
 .tower-button strong,.tower-button small { display:block; }
 .tower-button strong { font-size:13px; }
 .tower-button small { color:#a8b9b2; font-size:11px; margin-top:4px; }
@@ -34,5 +38,5 @@ button.secondary { color:#d2ded7; background:transparent; border:1px solid #4056
 .rules h3 { color:#a2e5bd; font-size:13px; margin-bottom:8px; }
 .rules p { color:#aab9b4; font-size:11px; line-height:1.6; margin-bottom:9px; }
 .credit { color:#718780; font-size:10px; margin:auto 0 0; padding-top:18px; }
-@media (max-width:850px) { .game-shell{padding:22px 14px}.layout{grid-template-columns:1fr}.panel{display:grid;grid-template-columns:1fr 1fr;gap:10px}.panel h2,.rules,.credit{grid-column:1/-1}.hint{min-height:0;margin:0;align-self:center}.primary,.secondary{margin:0!important} }
+@media (max-width:850px) { .game-shell{padding:22px 14px}.layout{grid-template-columns:1fr}.panel{display:grid;grid-template-columns:1fr 1fr;gap:10px}.panel h2,.tower-list,.rules,.credit{grid-column:1/-1}.hint{min-height:0;margin:0;align-self:center}.primary,.secondary{margin:0!important} }
 @media (max-width:560px) { .topbar{align-items:start;flex-direction:column}.stats{width:100%;justify-content:space-between;gap:5px}.stats span{padding:8px 9px;font-size:12px}.panel{display:flex}.message{font-size:11px;max-width:95%;white-space:normal;text-align:center;width:max-content}.hint{min-height:0} }

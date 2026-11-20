@@ -3,7 +3,10 @@ export interface Point {
   y: number;
 }
 
+export type TowerKind = 'basic' | 'long' | 'short';
+
 export interface Tower extends Point {
+  kind: TowerKind;
   cooldown: number;
 }
 
@@ -20,5 +23,6 @@ export interface Projectile extends Point {
   target: Enemy;
   damage: number;
   speed: number;
+  color: string;
   hit?: boolean;
 }

@@ -8,7 +8,7 @@ Asenna riippuvuudet kerran komennolla `npm install` ja käynnistä kehityspalvel
 
 ## Pelaaminen
 
-1. Valitse **Perustorni** ja klikkaa kentästä ruutua polun vierestä. Torni maksaa 50 kolikkoa.
+1. Valitse torni ja klikkaa kentästä ruutua polun vierestä. Perustorni maksaa 50 kolikkoa. Kaukotorni (60) ampuu pidemmälle mutta tekee vähemmän vahinkoa. Lähitorni (100) yltää vain lähelle, mutta tekee enemmän vahinkoa.
 2. Paina **Aloita aalto**. Tornit ampuvat automaattisesti kantamalleen tulevia vihollisia.
 3. Vihollisen tuhoamisesta saa 12 kolikkoa ja aallon torjumisesta 20 bonuskolikkoa.
 4. Jos 10 vihollista pääsee maaliin, peli päättyy. **Aloita alusta** nollaa pelin.
