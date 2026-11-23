@@ -1,4 +1,4 @@
-# Mini Tower Defence
+# Tower Defence
 
 Ohjelmistotuotannon kurssiprojektin aloituspohja. Peli käyttää TypeScriptiä, HTML:ää ja CSS:ää. Vite tarjoaa paikallisen kehityspalvelimen ja tuotantokoontiversion.
 
@@ -8,10 +8,12 @@ Asenna riippuvuudet kerran komennolla `npm install` ja käynnistä kehityspalvel
 
 ## Pelaaminen
 
-1. Valitse **Perustorni** ja klikkaa kentästä ruutua polun vierestä. Torni maksaa 50 kolikkoa.
-2. Paina **Aloita aalto**. Tornit ampuvat automaattisesti kantamalleen tulevia vihollisia.
-3. Vihollisen tuhoamisesta saa 12 kolikkoa ja aallon torjumisesta 20 bonuskolikkoa.
-4. Jos 10 vihollista pääsee maaliin, peli päättyy. **Aloita alusta** nollaa pelin.
+1. Valitse aloitusvalikosta **Kiemurteleva rata** tai **Pitkä rata** ja paina **Aloita peli**.
+2. Valitse **Perustorni** ja klikkaa kentästä ruutua polun vierestä. Torni maksaa 50 kolikkoa.
+3. Paina **Aloita aalto**. Tornit ampuvat automaattisesti kantamalleen tulevia vihollisia.
+4. Vihollistyyppejä ovat nopea kiitäjä, tavallinen vakooja ja hidas panssaroitu vihollinen. Niillä on eri määrä kestävyyttä ja eri palkkiot.
+5. Aallon torjumisesta saa 20 bonuskolikkoa.
+6. Jos 10 vihollista pääsee maaliin, peli päättyy. **Aloita alusta** nollaa pelin. **Vaihda karttaa** vie takaisin karttavalintaan.
 
 ## Projektin rakenne
 
@@ -21,7 +23,6 @@ Asenna riippuvuudet kerran komennolla `npm install` ja käynnistä kehityspalvel
 - `src/types.ts` – tornien, vihollisten ja ammusten TypeScript-tyypit
 - `src/style.css` – ulkoasu ja responsiivisuus
 - `package.json` – kehityskomennot ja riippuvuudet
-- `TASKS.md` – projektin alustava tehtävälista
 
 ## Kehitysohjeet
 

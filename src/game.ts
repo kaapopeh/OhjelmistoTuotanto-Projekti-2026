@@ -1,21 +1,49 @@
-import type { Enemy, Point, Projectile, Tower } from './types';
+import type { Enemy, EnemyKind, Point, Projectile, Tower } from './types';
 
 const CELL_SIZE = 50;
 const TOWER_COST = 50;
 const TOWER_RANGE = 145;
+const ENEMY_PROFILES: Record<EnemyKind, { name: string; speed: number; health: number; reward: number }> = {
+  runner: { name: 'Kiitäjä', speed: 78, health: 1, reward: 10 },
+  agent: { name: 'Vakooja', speed: 48, health: 2, reward: 12 },
+  armored: { name: 'Panssaroitu', speed: 30, health: 5, reward: 18 },
+};
+const ENEMY_WAVE_ORDER: EnemyKind[] = ['runner', 'agent', 'armored'];
 const canvas = getElement<HTMLCanvasElement>('#game');
-const context = canvas.getContext('2d');
-if (!context) throw new Error('Selaimesi ei tue Canvas-piirtoa.');
+const context = getCanvasContext(canvas);
 
-const path: Point[] = [
-  { x: 0, y: 4 }, { x: 3, y: 4 }, { x: 3, y: 1 },
-  { x: 7, y: 1 }, { x: 7, y: 7 }, { x: 11, y: 7 },
-  { x: 11, y: 3 }, { x: 15, y: 3 },
+interface GameMap {
+  id: string;
+  name: string;
+  description: string;
+  path: Point[];
+}
+
+const maps: GameMap[] = [
+  {
+    id: 'detour',
+    name: 'Kiemurteleva rata',
+    description: 'Normaali',
+    path: [
+      { x: 0, y: 4 }, { x: 3, y: 4 }, { x: 3, y: 1 }, { x: 7, y: 1 },
+      { x: 7, y: 7 }, { x: 11, y: 7 }, { x: 11, y: 3 }, { x: 15, y: 3 },
+    ],
+  },
+  {
+    id: 'server-hall',
+    name: 'Pitkä rata',
+    description: 'Helppo',
+    path: [
+      { x: 0, y: 1 }, { x: 2, y: 1 }, { x: 2, y: 8 }, { x: 5, y: 8 },
+      { x: 5, y: 2 }, { x: 9, y: 2 }, { x: 9, y: 8 }, { x: 13, y: 8 },
+      { x: 13, y: 1 }, { x: 15, y: 1 },
+    ],
+  },
 ];
-const pathInPixels = path.map(({ x, y }) => ({
-  x: x * CELL_SIZE + CELL_SIZE / 2,
-  y: y * CELL_SIZE + CELL_SIZE / 2,
-}));
+let currentMap = maps[0]!;
+let selectedMap: GameMap | null = null;
+let path = currentMap.path;
+let pathInPixels = toPathPixels(path);
 const towers: Tower[] = [];
 let enemies: Enemy[] = [];
 let projectiles: Projectile[] = [];
@@ -25,12 +53,21 @@ let wave = 0;
 let isWaveRunning = false;
 let isPlacingTower = false;
 let isGameOver = false;
+let isGameActive = false;
 let lastFrameTime = 0;
 let enemiesToSpawn = 0;
+let enemiesSpawnedThisWave = 0;
 let spawnTimer = 0;
 let mouseCell: Point | null = null;
 
 const ui = {
+  menu: getElement<HTMLElement>('#map-menu'),
+  gameScreen: getElement<HTMLElement>('#game-screen'),
+  mapButtons: Array.from(document.querySelectorAll<HTMLButtonElement>('[data-map]')),
+  mapHelp: getElement<HTMLElement>('#map-help'),
+  playButton: getElement<HTMLButtonElement>('#play-button'),
+  menuButton: getElement<HTMLButtonElement>('#menu-button'),
+  activeMapName: getElement<HTMLElement>('#active-map-name'),
   gold: getElement<HTMLElement>('#gold'),
   lives: getElement<HTMLElement>('#lives'),
   wave: getElement<HTMLElement>('#wave'),
@@ -41,10 +78,23 @@ const ui = {
   resetButton: getElement<HTMLButtonElement>('#reset-button'),
 };
 
+function toPathPixels(mapPath: Point[]): Point[] {
+  return mapPath.map(({ x, y }) => ({
+    x: x * CELL_SIZE + CELL_SIZE / 2,
+    y: y * CELL_SIZE + CELL_SIZE / 2,
+  }));
+}
+
 function getElement<T extends HTMLElement>(selector: string): T {
   const element = document.querySelector<T>(selector);
   if (!element) throw new Error(`Sivulta puuttuu elementti: ${selector}`);
   return element;
+}
+
+function getCanvasContext(element: HTMLCanvasElement): CanvasRenderingContext2D {
+  const canvasContext = element.getContext('2d');
+  if (!canvasContext) throw new Error('Selaimesi ei tue Canvas-piirtoa.');
+  return canvasContext;
 }
 
 function setMessage(message: string): void {
@@ -59,6 +109,60 @@ function updateUi(): void {
   ui.waveButton.textContent = isGameOver
     ? 'Peli päättyi'
     : isWaveRunning ? 'Aalto käynnissä…' : 'Aloita aalto';
+}
+
+function chooseMap(mapId: string): void {
+  selectedMap = maps.find((map) => map.id === mapId) ?? null;
+  for (const button of ui.mapButtons) {
+    const isSelected = button.dataset.map === selectedMap?.id;
+    button.classList.toggle('selected', isSelected);
+    button.setAttribute('aria-pressed', String(isSelected));
+  }
+  ui.playButton.disabled = selectedMap === null;
+  ui.mapHelp.textContent = selectedMap
+    ? selectedMap.description
+    : 'Valitse kartta nähdäksesi sen tiedot.';
+}
+
+function resetCurrentGame(): void {
+  towers.length = 0;
+  enemies = [];
+  projectiles = [];
+  gold = 100;
+  lives = 10;
+  wave = 0;
+  isWaveRunning = false;
+  isPlacingTower = false;
+  isGameOver = false;
+  spawnTimer = 0;
+  enemiesToSpawn = 0;
+  ui.towerButton.classList.remove('selected');
+  ui.selectionHelp.textContent = 'Valitse torni ja klikkaa tyhjää ruutua polun vierestä.';
+  setMessage('Rakenna puolustuksesi ja aloita aalto.');
+  updateUi();
+  draw();
+}
+
+function startSelectedMap(): void {
+  if (!selectedMap) return;
+  currentMap = selectedMap;
+  path = currentMap.path;
+  pathInPixels = toPathPixels(path);
+  resetCurrentGame();
+  ui.activeMapName.textContent = currentMap.name;
+  ui.menu.hidden = true;
+  ui.gameScreen.hidden = false;
+  isGameActive = true;
+  setMessage(`${currentMap.name} valittu. Rakenna puolustuksesi ja aloita aalto.`);
+  draw();
+}
+
+function returnToMapMenu(): void {
+  isGameActive = false;
+  isWaveRunning = false;
+  ui.gameScreen.hidden = true;
+  ui.menu.hidden = false;
+  ui.playButton.focus();
 }
 
 function drawPath(): void {
@@ -126,14 +230,56 @@ function draw(): void {
     context.fill();
   }
   for (const enemy of enemies) {
-    context.beginPath();
-    context.arc(enemy.x, enemy.y, 11, 0, Math.PI * 2);
-    context.fillStyle = '#e47768';
-    context.fill();
-    context.fillStyle = '#542d2c';
-    context.fillRect(enemy.x - 10, enemy.y - 17, 20, 3);
-    context.fillStyle = '#a8ed9d';
-    context.fillRect(enemy.x - 10, enemy.y - 17, 20 * Math.max(0, enemy.hp / enemy.maxHp), 3);
+    context.save();
+    context.translate(enemy.x, enemy.y);
+    if (enemy.kind === 'runner') {
+      // A sharp, bright silhouette signals that this enemy is fast and fragile.
+      context.beginPath();
+      context.moveTo(0, -10);
+      context.lineTo(9, 0);
+      context.lineTo(0, 10);
+      context.lineTo(-9, 0);
+      context.closePath();
+      context.fillStyle = '#ffd166';
+      context.fill();
+      context.strokeStyle = '#fff0bd';
+      context.lineWidth = 2;
+      context.stroke();
+      context.fillStyle = '#6d4e16';
+      context.fillRect(-3, -2, 6, 4);
+    } else if (enemy.kind === 'armored') {
+      // The broad plated shape marks the slow, high-health enemy.
+      context.beginPath();
+      context.roundRect(-10, -11, 20, 22, 4);
+      context.fillStyle = '#7584b7';
+      context.fill();
+      context.strokeStyle = '#c2cafa';
+      context.lineWidth = 2;
+      context.stroke();
+      context.fillStyle = '#303951';
+      context.fillRect(-6, -4, 12, 8);
+      context.fillStyle = '#dce3ff';
+      context.fillRect(-3, -2, 6, 4);
+    } else {
+      // The red mask identifies a standard spy.
+      context.beginPath();
+      context.arc(0, 0, 9, 0, Math.PI * 2);
+      context.fillStyle = '#e47768';
+      context.fill();
+      context.fillStyle = '#542d2c';
+      context.fillRect(-6, -2, 12, 4);
+      context.fillStyle = '#fff2dc';
+      context.fillRect(-4, -3, 2, 2);
+      context.fillRect(2, -3, 2, 2);
+    }
+
+    const healthColor = enemy.kind === 'runner' ? '#ffd166'
+      : enemy.kind === 'armored' ? '#aab7ff' : '#a8ed9d';
+    context.fillStyle = '#252a33';
+    context.fillRect(-11, -17, 22, 3);
+    context.fillStyle = healthColor;
+    context.fillRect(-11, -17, 22 * Math.max(0, enemy.hp / enemy.maxHp), 3);
+    context.restore();
   }
 
   if (isPlacingTower && mouseCell) {
@@ -162,6 +308,7 @@ function startWave(): void {
   if (isWaveRunning || isGameOver) return;
   wave += 1;
   enemiesToSpawn = 5 + wave * 2;
+  enemiesSpawnedThisWave = 0;
   spawnTimer = 0;
   isWaveRunning = true;
   setMessage(`Aalto ${wave} lähestyy!`);
@@ -171,8 +318,22 @@ function startWave(): void {
 function spawnEnemy(): void {
   const start = pathInPixels[0];
   if (!start) return;
-  const health = 2 + Math.floor((wave - 1) / 2);
-  enemies.push({ ...start, segment: 1, progress: 0, hp: health, maxHp: health, speed: 42 + wave * 3 });
+  const kind = ENEMY_WAVE_ORDER[enemiesSpawnedThisWave % ENEMY_WAVE_ORDER.length] ?? 'agent';
+  const profile = ENEMY_PROFILES[kind];
+  const waveScaling = Math.floor((wave - 1) / 2);
+  const health = profile.health + waveScaling;
+  enemiesSpawnedThisWave += 1;
+  enemies.push({
+    ...start,
+    kind,
+    segment: 1,
+    progress: 0,
+    pathProgress: 0,
+    hp: health,
+    maxHp: health,
+    speed: profile.speed + wave * 2,
+    reward: profile.reward,
+  });
 }
 
 function moveEnemy(enemy: Enemy, deltaTime: number): void {
@@ -184,6 +345,7 @@ function moveEnemy(enemy: Enemy, deltaTime: number): void {
     const segmentLength = Math.hypot(end.x - start.x, end.y - start.y);
     const step = Math.min(distanceToMove, segmentLength - enemy.progress);
     enemy.progress += step;
+    enemy.pathProgress += step;
     distanceToMove -= step;
     const progressRatio = enemy.progress / segmentLength;
     enemy.x = start.x + (end.x - start.x) * progressRatio;
@@ -199,7 +361,12 @@ function updateTowers(deltaTime: number): void {
   for (const tower of towers) {
     tower.cooldown -= deltaTime;
     if (tower.cooldown > 0) continue;
-    const target = enemies.find((enemy) => Math.hypot(enemy.x - tower.x, enemy.y - tower.y) < TOWER_RANGE);
+    const target = enemies.reduce<Enemy | null>((furthestAlong, enemy) => {
+      const isInRange = Math.hypot(enemy.x - tower.x, enemy.y - tower.y) < TOWER_RANGE;
+      if (!isInRange) return furthestAlong;
+      if (!furthestAlong || enemy.pathProgress > furthestAlong.pathProgress) return enemy;
+      return furthestAlong;
+    }, null);
     if (!target) continue;
     projectiles.push({ x: tower.x, y: tower.y, target, damage: 1, speed: 260 });
     tower.cooldown = 0.65;
@@ -226,7 +393,7 @@ function updateProjectiles(deltaTime: number): void {
 function resolveEnemies(): void {
   for (const enemy of enemies) {
     if (enemy.hp <= 0) {
-      gold += 12;
+      gold += enemy.reward;
       enemy.dead = true;
     } else if (enemy.segment >= pathInPixels.length) {
       lives -= 1;
@@ -242,6 +409,7 @@ function resolveEnemies(): void {
 }
 
 function update(deltaTime: number): void {
+  if (!isGameActive) return;
   if (isWaveRunning) {
     spawnTimer -= deltaTime;
     if (enemiesToSpawn > 0 && spawnTimer <= 0) {
@@ -311,22 +479,17 @@ canvas.addEventListener('click', () => {
   updateUi();
 });
 
+for (const button of ui.mapButtons) {
+  button.addEventListener('click', () => {
+    const mapId = button.dataset.map;
+    if (mapId) chooseMap(mapId);
+  });
+}
+
+ui.playButton.addEventListener('click', startSelectedMap);
+ui.menuButton.addEventListener('click', returnToMapMenu);
 ui.waveButton.addEventListener('click', startWave);
-ui.resetButton.addEventListener('click', () => {
-  enemies = [];
-  projectiles = [];
-  towers.length = 0;
-  gold = 100;
-  lives = 10;
-  wave = 0;
-  isWaveRunning = false;
-  isGameOver = false;
-  isPlacingTower = false;
-  ui.towerButton.classList.remove('selected');
-  ui.selectionHelp.textContent = 'Valitse torni ja klikkaa tyhjää ruutua polun vierestä.';
-  setMessage('Rakenna puolustuksesi ja aloita aalto.');
-  updateUi();
-});
+ui.resetButton.addEventListener('click', resetCurrentGame);
 
 updateUi();
 requestAnimationFrame(frame);
