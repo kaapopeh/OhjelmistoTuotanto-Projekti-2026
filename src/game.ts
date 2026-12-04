@@ -3,10 +3,13 @@ import type { Enemy, EnemyKind, Point, Projectile, Tower } from './types';
 const CELL_SIZE = 50;
 const TOWER_COST = 50;
 const TOWER_RANGE = 145;
+const FIRST_WAVE_REWARD = 20;
+const WAVE_REWARD_STEP = 5;
+const FLAWLESS_WAVE_BONUS = 10;
 const ENEMY_PROFILES: Record<EnemyKind, { name: string; speed: number; health: number; reward: number }> = {
-  runner: { name: 'Kiitäjä', speed: 78, health: 1, reward: 10 },
+  runner: { name: 'Kiitäjä', speed: 78, health: 1, reward: 8 },
   agent: { name: 'Vakooja', speed: 48, health: 2, reward: 12 },
-  armored: { name: 'Panssaroitu', speed: 30, health: 5, reward: 18 },
+  armored: { name: 'Panssaroitu', speed: 30, health: 5, reward: 16 },
 };
 const ENEMY_WAVE_ORDER: EnemyKind[] = ['runner', 'agent', 'armored'];
 const canvas = getElement<HTMLCanvasElement>('#game');
@@ -49,6 +52,7 @@ let enemies: Enemy[] = [];
 let projectiles: Projectile[] = [];
 let gold = 100;
 let lives = 10;
+let livesAtWaveStart = lives;
 let wave = 0;
 let isWaveRunning = false;
 let isPlacingTower = false;
@@ -307,6 +311,7 @@ function isPathCell(cellX: number, cellY: number): boolean {
 function startWave(): void {
   if (isWaveRunning || isGameOver) return;
   wave += 1;
+  livesAtWaveStart = lives;
   enemiesToSpawn = 5 + wave * 2;
   enemiesSpawnedThisWave = 0;
   spawnTimer = 0;
@@ -424,8 +429,11 @@ function update(deltaTime: number): void {
 
     if (isWaveRunning && enemiesToSpawn === 0 && enemies.length === 0) {
       isWaveRunning = false;
-      gold += 20;
-      setMessage(`Aalto ${wave} torjuttu! Sait 20 bonuskolikkoa.`);
+      const reward = FIRST_WAVE_REWARD + (wave - 1) * WAVE_REWARD_STEP;
+      const bonus = lives === livesAtWaveStart ? FLAWLESS_WAVE_BONUS : 0;
+      gold += reward + bonus;
+      const bonusText = bonus ? ` + ${bonus} kolikkoa täydestä torjunnasta` : '';
+      setMessage(`Aalto ${wave} päättyi. Palkkio: ${reward} kolikkoa${bonusText}.`);
     }
   }
   updateUi();

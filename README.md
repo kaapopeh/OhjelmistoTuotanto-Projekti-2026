@@ -11,8 +11,8 @@ Asenna riippuvuudet kerran komennolla `npm install` ja käynnistä kehityspalvel
 1. Valitse aloitusvalikosta **Kiemurteleva rata** tai **Pitkä rata** ja paina **Aloita peli**.
 2. Valitse **Perustorni** ja klikkaa kentästä ruutua polun vierestä. Torni maksaa 50 kolikkoa.
 3. Paina **Aloita aalto**. Tornit ampuvat automaattisesti kantamalleen tulevia vihollisia.
-4. Vihollistyyppejä ovat nopea kiitäjä, tavallinen vakooja ja hidas panssaroitu vihollinen. Niillä on eri määrä kestävyyttä ja eri palkkiot.
-5. Aallon torjumisesta saa 20 bonuskolikkoa.
+4. Torjutusta kiitäjästä saa 8, vakoojasta 12 ja panssaroidusta vihollisesta 16 kolikkoa. Maaliin päässeestä vihollisesta ei saa kolikoita.
+5. Ensimmäisen aallon läpäisystä saa 20 kolikkoa. Palkkio kasvaa 5 kolikolla joka aallolla, ja aallosta ilman läpipääsyjä saa 10 lisäkolikkoa.
 6. Jos 10 vihollista pääsee maaliin, peli päättyy. **Aloita alusta** nollaa pelin. **Vaihda karttaa** vie takaisin karttavalintaan.
 
 ## Projektin rakenne
