@@ -3,7 +3,10 @@ export interface Point {
   y: number;
 }
 
+export type TowerKind = 'basic' | 'trap';
+
 export interface Tower extends Point {
+  kind: TowerKind;
   cooldown: number;
 }
 

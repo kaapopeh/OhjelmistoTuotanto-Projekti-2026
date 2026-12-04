@@ -1,8 +1,12 @@
-import type { Enemy, EnemyKind, Point, Projectile, Tower } from './types';
+import type { Enemy, EnemyKind, Point, Projectile, Tower, TowerKind } from './types';
 
 const CELL_SIZE = 50;
 const TOWER_COST = 50;
 const TOWER_RANGE = 145;
+const TRAP_COST = 75;
+const TRAP_RANGE = 17;
+const TRAP_RECHARGE = 5;
+const PLACEMENT_HELP = 'Valitse perustorni tai radalle asetettava ansa.';
 const FIRST_WAVE_REWARD = 20;
 const WAVE_REWARD_STEP = 5;
 const FLAWLESS_WAVE_BONUS = 10;
@@ -55,7 +59,7 @@ let lives = 10;
 let livesAtWaveStart = lives;
 let wave = 0;
 let isWaveRunning = false;
-let isPlacingTower = false;
+let selectedTower: TowerKind | null = null;
 let isGameOver = false;
 let isGameActive = false;
 let lastFrameTime = 0;
@@ -77,6 +81,7 @@ const ui = {
   wave: getElement<HTMLElement>('#wave'),
   message: getElement<HTMLElement>('#message'),
   towerButton: getElement<HTMLButtonElement>('#tower-button'),
+  trapButton: getElement<HTMLButtonElement>('#trap-button'),
   waveButton: getElement<HTMLButtonElement>('#wave-button'),
   selectionHelp: getElement<HTMLElement>('#selection-help'),
   resetButton: getElement<HTMLButtonElement>('#reset-button'),
@@ -136,12 +141,10 @@ function resetCurrentGame(): void {
   lives = 10;
   wave = 0;
   isWaveRunning = false;
-  isPlacingTower = false;
   isGameOver = false;
   spawnTimer = 0;
   enemiesToSpawn = 0;
-  ui.towerButton.classList.remove('selected');
-  ui.selectionHelp.textContent = 'Valitse torni ja klikkaa tyhjää ruutua polun vierestä.';
+  selectTower(null);
   setMessage('Rakenna puolustuksesi ja aloita aalto.');
   updateUi();
   draw();
@@ -214,6 +217,16 @@ function draw(): void {
 
   drawPath();
   for (const tower of towers) {
+    if (tower.kind === 'trap') {
+      context.fillStyle = '#182e2b';
+      context.fillRect(tower.x - 13, tower.y - 13, 26, 26);
+      context.strokeStyle = tower.cooldown > 0 ? '#a89162' : '#ffd166';
+      context.lineWidth = 2;
+      context.strokeRect(tower.x - 13, tower.y - 13, 26, 26);
+      context.fillStyle = context.strokeStyle;
+      context.fillRect(tower.x - 9, tower.y + 6, 18 * (1 - Math.max(0, tower.cooldown) / TRAP_RECHARGE), 3);
+      continue;
+    }
     context.beginPath();
     context.arc(tower.x, tower.y, 18, 0, Math.PI * 2);
     context.fillStyle = '#182e2b';
@@ -286,10 +299,11 @@ function draw(): void {
     context.restore();
   }
 
-  if (isPlacingTower && mouseCell) {
+  if (selectedTower && mouseCell && !isGameOver) {
     context.beginPath();
     context.arc(mouseCell.x * CELL_SIZE + 25, mouseCell.y * CELL_SIZE + 25, 18, 0, Math.PI * 2);
-    context.fillStyle = '#9ce3b744';
+    const correctTile = isPathCell(mouseCell.x, mouseCell.y) === (selectedTower === 'trap');
+    context.fillStyle = correctTile ? '#9ce3b744' : '#ff766866';
     context.fill();
   }
 }
@@ -366,13 +380,19 @@ function updateTowers(deltaTime: number): void {
   for (const tower of towers) {
     tower.cooldown -= deltaTime;
     if (tower.cooldown > 0) continue;
+    const range = tower.kind === 'trap' ? TRAP_RANGE : TOWER_RANGE;
     const target = enemies.reduce<Enemy | null>((furthestAlong, enemy) => {
-      const isInRange = Math.hypot(enemy.x - tower.x, enemy.y - tower.y) < TOWER_RANGE;
-      if (!isInRange) return furthestAlong;
+      if (enemy.hp <= 0 || enemy.segment >= pathInPixels.length) return furthestAlong;
+      if (Math.hypot(enemy.x - tower.x, enemy.y - tower.y) >= range) return furthestAlong;
       if (!furthestAlong || enemy.pathProgress > furthestAlong.pathProgress) return enemy;
       return furthestAlong;
     }, null);
     if (!target) continue;
+    if (tower.kind === 'trap') {
+      target.hp = 0;
+      tower.cooldown = TRAP_RECHARGE;
+      continue;
+    }
     projectiles.push({ x: tower.x, y: tower.y, target, damage: 1, speed: 260 });
     tower.cooldown = 0.65;
   }
@@ -380,6 +400,10 @@ function updateTowers(deltaTime: number): void {
 
 function updateProjectiles(deltaTime: number): void {
   for (const projectile of projectiles) {
+    if (projectile.target.hp <= 0 || projectile.target.segment >= pathInPixels.length) {
+      projectile.hit = true;
+      continue;
+    }
     const dx = projectile.target.x - projectile.x;
     const dy = projectile.target.y - projectile.y;
     const distance = Math.hypot(dx, dy);
@@ -447,43 +471,56 @@ function frame(time: number): void {
   requestAnimationFrame(frame);
 }
 
+function selectTower(kind: TowerKind | null): void {
+  selectedTower = kind;
+  ui.towerButton.classList.toggle('selected', kind === 'basic');
+  ui.trapButton.classList.toggle('selected', kind === 'trap');
+  ui.towerButton.setAttribute('aria-pressed', String(kind === 'basic'));
+  ui.trapButton.setAttribute('aria-pressed', String(kind === 'trap'));
+  ui.selectionHelp.textContent = kind === 'trap'
+    ? 'Aseta ansa vapaaseen ruutuun radalla.'
+    : kind === 'basic' ? 'Rakenna perustorni vapaaseen ruutuun radan ulkopuolelle.' : PLACEMENT_HELP;
+}
+
 ui.towerButton.addEventListener('click', () => {
-  if (isGameOver) return;
-  isPlacingTower = !isPlacingTower;
-  ui.towerButton.classList.toggle('selected', isPlacingTower);
-  ui.selectionHelp.textContent = isPlacingTower
-    ? `Klikkaa ruutua, johon haluat rakentaa. Hinta ${TOWER_COST} kolikkoa.`
-    : 'Valitse torni ja klikkaa tyhjää ruutua polun vierestä.';
-  setMessage(isPlacingTower ? 'Valitse tornille paikka.' : 'Rakenna puolustuksesi ja aloita aalto.');
+  if (!isGameOver) selectTower(selectedTower === 'basic' ? null : 'basic');
+});
+ui.trapButton.addEventListener('click', () => {
+  if (!isGameOver) selectTower(selectedTower === 'trap' ? null : 'trap');
 });
 
-canvas.addEventListener('mousemove', (event: MouseEvent) => {
+function cellAtPointer(event: MouseEvent): Point {
   const bounds = canvas.getBoundingClientRect();
-  mouseCell = {
+  return {
     x: Math.floor(((event.clientX - bounds.left) * canvas.width / bounds.width) / CELL_SIZE),
     y: Math.floor(((event.clientY - bounds.top) * canvas.height / bounds.height) / CELL_SIZE),
   };
-});
+}
+
+canvas.addEventListener('mousemove', (event) => { mouseCell = cellAtPointer(event); });
 canvas.addEventListener('mouseleave', () => { mouseCell = null; });
-canvas.addEventListener('click', () => {
-  if (!isPlacingTower || !mouseCell) return;
-  const { x, y } = mouseCell;
+canvas.addEventListener('click', (event) => {
+  if (!selectedTower || isGameOver) return;
+  const { x, y } = cellAtPointer(event);
+  const isTrap = selectedTower === 'trap';
   const center = { x: x * CELL_SIZE + CELL_SIZE / 2, y: y * CELL_SIZE + CELL_SIZE / 2 };
-  if (x < 0 || x >= canvas.width / CELL_SIZE || y < 0 || y >= canvas.height / CELL_SIZE || isPathCell(x, y)) {
-    setMessage('Tornia ei voi rakentaa polun päälle.');
+  if (x < 0 || x >= canvas.width / CELL_SIZE || y < 0 || y >= canvas.height / CELL_SIZE) return;
+  if (isPathCell(x, y) !== isTrap) {
+    setMessage(isTrap ? 'Ansan voi asettaa vain radalle.' : 'Tornia ei voi rakentaa polun päälle.');
     return;
   }
   if (towers.some((tower) => Math.hypot(tower.x - center.x, tower.y - center.y) < CELL_SIZE)) {
-    setMessage('Tässä on jo torni.');
+    setMessage('Tämä ruutu on jo varattu.');
     return;
   }
-  if (gold < TOWER_COST) {
-    setMessage('Kolikot eivät riitä torniin.');
+  const cost = isTrap ? TRAP_COST : TOWER_COST;
+  if (gold < cost) {
+    setMessage('Kolikot eivät riitä.');
     return;
   }
-  gold -= TOWER_COST;
-  towers.push({ ...center, cooldown: 0 });
-  setMessage('Torni rakennettu!');
+  gold -= cost;
+  towers.push({ ...center, kind: selectedTower, cooldown: 0 });
+  setMessage(isTrap ? 'Ansa asetettu!' : 'Torni rakennettu!');
   updateUi();
 });
 
