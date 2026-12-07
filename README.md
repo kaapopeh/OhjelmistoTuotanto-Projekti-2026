@@ -1,47 +1,44 @@
 # Tower Defence
 
-Ohjelmistotuotannon kurssiprojektin aloituspohja. Peli käyttää TypeScriptiä, HTML:ää ja CSS:ää. Vite tarjoaa paikallisen kehityspalvelimen ja tuotantokoontiversion.
+A browser game built for a software engineering course with TypeScript, HTML, CSS, and Canvas. Vite provides the development server and production build.
 
-## Käynnistäminen
+## Getting started
 
-Asenna riippuvuudet kerran komennolla `npm install` ja käynnistä kehityspalvelin komennolla `npm run dev`. Avaa terminaalin ilmoittama osoite selaimessa. Tuotantoversion voi koota komennolla `npm run build`.
+Run `npm install` once, then start the game with `npm run dev` and open the URL shown in your terminal. Use `npm run build` to create a production build and `npm run preview` to preview it locally.
 
-## Pelaaminen
+## How to play
 
-1. Valitse aloitusvalikosta **Kiemurteleva rata**, **Pitkä rata**, **Oikopolku** tai **Siksakrata** ja paina **Aloita peli**.
-2. Sijoita **Perustorni** (50 kolikkoa), **Kaukotorni** (60) tai **Lähitorni** (100) vapaaseen ruutuun radan ulkopuolelle. Kaukotorni voi vaihtaa ammuksen kohdetta lennosta kerran, jos alkuperäinen kohde poistuu. Lähitorni tekee enemmän vahinkoa lyhyellä kantamalla. **Ansa** maksaa 75 kolikkoa ja käy vain radalle.
-3. Paina **Aloita aalto**. Etenemispalkki näyttää, montako vihollista on torjuttu tai päässyt maaliin. Seuraavan aallon voi aloittaa, kun kaikki ovat poistuneet kentältä.
-4. Vihollisesta saatava palkkio riippuu sen tyypistä. Maaliin päässeestä vihollisesta ei saa kolikoita. **Viholliset**-valikosta näet kaikkien tyyppien perusarvot ja kyvyt. Parantuja tulee mukaan aallossa 2 ja Jakautuja aallossa 4.
-5. Ensimmäisen aallon läpäisystä saa 15 kolikkoa. Palkkio kasvaa 2 kolikolla joka aallolla enintään 25 kolikkoon. Aallosta ilman läpipääsyjä saa 10 lisäkolikkoa.
-6. Jos 10 vihollista pääsee maaliin, peli päättyy. **Aloita alusta** nollaa pelin. **Vaihda karttaa** vie takaisin karttavalintaan.
+1. Choose **Winding Path**, **Long Route**, **Shortcut**, or **Switchback**, then select **Start game**. Use **Suomi** or **English** in the top corner to change the language. The game remembers your choice in the browser.
+2. Build a **Basic Tower** (50 coins), **Long-Range Tower** (60), or **Short-Range Tower** (100) on an empty tile outside the path. Long-range projectiles can acquire a new target once if their original target is lost. Short-range towers deal more damage up close. **Traps** cost 75 coins and go on the path.
+3. Select **Start wave**. The progress bar counts enemies that have been defeated or have reached the goal. The next wave becomes available once all enemies are resolved.
+4. Defeated enemies earn coins according to their type. Open **Enemies** to see base stats, rewards, and abilities. The Regenerator appears from wave 2, and the Splitter appears from wave 4.
+5. The first completed wave pays 15 coins. The reward increases by 2 coins per wave up to 25, with 10 extra coins if no enemy reaches the goal.
+6. You lose a life whenever an enemy reaches the goal. The game ends after ten enemies get through. **Restart** starts over, and **Change map** returns to the map menu.
 
-Joka viidennen aallon viimeinen vihollinen on **Bossi**. Sen peruskestävyys on 30 ja ansa tekee sille 4 vahinkoa. Bossi vapauttaa tuhoutuessaan kuusi vihollista, jotka jatkavat samasta kohdasta rataa.
+The **Boss** arrives last in every fifth wave. It has 30 base health, takes 4 damage from traps, and releases six enemies at its current position when defeated.
 
-Klikkaa kentälle rakennettua tornia tai ansaa nähdäksesi sen parannukset ja myyntihyvityksen. Myynnistä saa puolet alkuperäisestä ostohinnasta alaspäin pyöristettynä. Ampuvien tornien kantamaa, vahinkoa ja laukaisunopeutta voi parantaa kaksi kertaa, ja tornille voi valita joko läpäisyn tai myrkyn. Ansan parannukset lyhentävät latausaikaa.
+Click a built tower or trap to see upgrades and the sale refund. Selling returns half the original price, rounded down. Firing towers can upgrade range, damage, and shot interval twice each. They can also pick either Piercing or Poison. Trap upgrades shorten recharge time.
 
-Taustamusiikki alkaa, kun painat **Aloita peli**. Sivupaneelista voi mykistää musiikin tai vaihtaa kappaleen. Kappaleet soivat vuorotellen. Ne on muunnettu käyttäjän toimittamista MIDI-tiedostoista Ogg-muotoon: `07_hotelcalifornia.mid`, `17_Foggy_Mountain_Breakdown.mid` ja `12_Dueling_Banjos.mid`.
+Music starts when you select **Start game**. Use the sidebar to mute it or skip to the next track. The three tracks loop as a playlist and were converted to Ogg from the supplied files `07_hotelcalifornia.mid`, `17_Foggy_Mountain_Breakdown.mid`, and `12_Dueling_Banjos.mid`.
 
-## Projektin rakenne
+## Project structure
 
-- `index.html` – sivun rakenne
-- `src/main.ts` – sovelluksen aloituspiste
-- `src/game.ts` – pelisilmukka, piirtäminen ja käyttöliittymän tapahtumat
-- `src/types.ts` – tornien, vihollisten ja ammusten TypeScript-tyypit
-- `src/style.css` – ulkoasu ja responsiivisuus
-- `package.json` – kehityskomennot ja riippuvuudet
+- `index.html`: page structure
+- `src/main.ts`: application entry point
+- `src/game.ts`: game loop, Canvas rendering, and controls
+- `src/types.ts`: TypeScript types for towers, enemies, and projectiles
+- `src/translations.ts`: Finnish and English UI text and language settings
+- `src/music.ts`: background music and playback controls
+- `src/style.css`: page styles and responsive layout
+- `package.json`: development commands and dependencies
 
-## Kehitysohjeet
+## Contributing
 
-Tehtävienhallinta, haarojen nimeäminen, commit-viestit ja PR-käytännöt on kuvattu tiedostossa [CONTRIBUTING.md](CONTRIBUTING.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) for issue management, branch naming, commit messages, and pull requests.
 
-## Jatkokehitys ryhmälle
+## Ideas for further development
 
-- Uudet tornityypit, päivitykset ja tasapainotus
-- Erilaiset viholliset ja kentät
-- Äänet, aloitusruutu ja ennätysten tallennus
-- Käyttöliittymän ja saavutettavuuden parantaminen
-- Git-haarat, tehtävien jako ja sovitut koodikatselmoinnit
-
-## Tekniikkavalinta
-
-TypeScript, CSS ja HTML ovat hyvä aloitusvalinta pieneen selainpeliin. Vite tarjoaa nopean kehityspalvelimen ja yksinkertaisen koontiprosessin. TypeScriptin tyypit helpottavat pelin rakenteen ylläpitoa ryhmätyössä. Canvas soveltuu kentän ja pelihahmojen piirtämiseen, ja käyttöliittymä tehdään tavallisilla HTML-elementeillä.
+- New tower types, upgrades, and balancing
+- More enemies and maps
+- Sound effects and high scores
+- UI and accessibility improvements

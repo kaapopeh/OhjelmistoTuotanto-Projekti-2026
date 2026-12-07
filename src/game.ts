@@ -1,13 +1,14 @@
 import type { Enemy, EnemyKind, Point, Projectile, Tower, TowerKind, TowerSpecial } from './types';
 import { startMusic, stopMusic } from './music';
+import { setupLanguage, t, type Translation } from './translations';
 
 const CELL_SIZE = 50;
 const TOWER_TYPES = {
-  basic: { name: 'Perustorni', cost: 50, range: 145, damage: 1, interval: 0.65, projectileSpeed: 260, color: '#9ce3b7', icon: '✦', role: 'Yleistorni' },
-  long: { name: 'Kaukotorni', cost: 60, range: 240, damage: 0.75, interval: 1.05, projectileSpeed: 360, color: '#8ec5ff', icon: '◎', role: 'Hakeutuvat ammukset' },
-  short: { name: 'Lähitorni', cost: 100, range: 85, damage: 3, interval: 1.05, projectileSpeed: 250, color: '#ffb067', icon: '✶', role: 'Suuri vahinko' },
-  trap: { name: 'Ansa', cost: 75, range: 17, damage: 0, interval: 5, projectileSpeed: 0, color: '#ffd166', icon: '▣', role: 'Vain radalle' },
-} satisfies Record<TowerKind, { name: string; cost: number; range: number; damage: number; interval: number; projectileSpeed: number; color: string; icon: string; role: string }>;
+  basic: { cost: 50, range: 145, damage: 1, interval: 0.65, projectileSpeed: 260, color: '#9ce3b7', icon: '✦' },
+  long: { cost: 60, range: 240, damage: 0.75, interval: 1.05, projectileSpeed: 360, color: '#8ec5ff', icon: '◎' },
+  short: { cost: 100, range: 85, damage: 3, interval: 1.05, projectileSpeed: 250, color: '#ffb067', icon: '✶' },
+  trap: { cost: 75, range: 17, damage: 0, interval: 5, projectileSpeed: 0, color: '#ffd166', icon: '▣' },
+} satisfies Record<TowerKind, { cost: number; range: number; damage: number; interval: number; projectileSpeed: number; color: string; icon: string }>;
 const RETARGET_RANGE = 120;
 const FIRE_RATE_STEP = 0.15;
 const RANGE_STEP = 25;
@@ -16,19 +17,18 @@ const POISON_DURATION = 3;
 const PIERCE_DISTANCE = 70;
 const HIT_RADIUS = 7;
 const STAT_UPGRADES = {
-  rangeLevel: { name: 'Kantama', effect: '+25', costs: [40, 65] },
-  damageLevel: { name: 'Vahinko', effect: '+1', costs: [55, 85] },
-  rechargeLevel: { name: 'Latausaika', effect: '−1 s', costs: [45, 70] },
-  fireRateLevel: { name: 'Laukaisuväli', effect: '−15 % perusvälistä', costs: [45, 75] },
+  rangeLevel: { costs: [40, 65] },
+  damageLevel: { costs: [55, 85] },
+  rechargeLevel: { costs: [45, 70] },
+  fireRateLevel: { costs: [45, 75] },
 };
 const SPECIAL_UPGRADES = {
-  pierce: { name: 'Läpäisy', effect: 'osuu myös yhteen takana olevaan viholliseen', cost: 90 },
-  poison: { name: 'Myrkky', effect: '1 vahinko/s, 3 s', cost: 75 },
+  pierce: { cost: 90 },
+  poison: { cost: 75 },
 };
 const statKeys = ['rangeLevel', 'damageLevel', 'fireRateLevel', 'rechargeLevel'] as const;
 const specialKeys = ['pierce', 'poison'] as const satisfies readonly TowerSpecial[];
 type TowerStat = typeof statKeys[number];
-const PLACEMENT_HELP = 'Valitse rakennettava puolustus tai paina kentällä olevaa tornia tai ansaa.';
 const FIRST_WAVE_REWARD = 15;
 const WAVE_REWARD_STEP = 2;
 const MAX_WAVE_REWARD = 25;
@@ -38,13 +38,13 @@ const BOSS_WAVE_INTERVAL = 5;
 const BOSS_REINFORCEMENT_COUNT = 6;
 const BOSS_TRAP_DAMAGE = 4;
 const ENEMY_PROFILES = {
-  runner: { name: 'Kiitäjä', speed: 78, health: 1, reward: 8, mark: '◆', color: '#ffd166', info: 'Liikkuu nopeasti ja kestää vähän osumia.' },
-  agent: { name: 'Vakooja', speed: 48, health: 2, reward: 12, mark: '●', color: '#e47768', info: 'Tavallinen vihollinen.' },
-  armored: { name: 'Panssaroitu', speed: 30, health: 5, reward: 16, mark: '■', color: '#aab7ff', info: 'Liikkuu hitaasti ja kestää monta osumaa.' },
-  regenerator: { name: 'Parantuja', speed: 39, health: 4, reward: 14, mark: '+', color: '#7de4a9', info: 'Aallosta 2 alkaen. Palauttaa 0,6 kestävyyttä sekunnissa, kun myrkky ei vaikuta.' },
-  splitter: { name: 'Jakautuja', speed: 36, health: 4, reward: 12, mark: 'Ⅱ', color: '#eab7ff', info: 'Aallosta 4 alkaen. Jakautuu tuhoutuessaan kahdeksi sirpaleeksi.' },
-  fragment: { name: 'Sirpale', speed: 58, health: 1, reward: 4, mark: '•', color: '#eab7ff', info: 'Syntyy jakautujasta. Liikkuu nopeasti ja kestää vähän osumia.' },
-  boss: { name: 'Bossi', speed: 24, health: 30, reward: 24, mark: 'B', color: '#ffac79', info: 'Joka viidennen aallon lopussa. Ansa tekee 4 vahinkoa. Tuhoutuessaan vapauttaa kuusi vihollista.' },
+  runner: { speed: 78, health: 1, reward: 8, mark: '◆', color: '#ffd166' },
+  agent: { speed: 48, health: 2, reward: 12, mark: '●', color: '#e47768' },
+  armored: { speed: 30, health: 5, reward: 16, mark: '■', color: '#aab7ff' },
+  regenerator: { speed: 39, health: 4, reward: 14, mark: '+', color: '#7de4a9' },
+  splitter: { speed: 36, health: 4, reward: 12, mark: 'Ⅱ', color: '#eab7ff' },
+  fragment: { speed: 58, health: 1, reward: 4, mark: '•', color: '#eab7ff' },
+  boss: { speed: 24, health: 30, reward: 24, mark: 'B', color: '#ffac79' },
 };
 const BASE_WAVE_ORDER: readonly EnemyKind[] = ['runner', 'agent', 'armored'];
 const BOSS_REINFORCEMENTS: readonly EnemyKind[] = [...BASE_WAVE_ORDER, 'regenerator'];
@@ -52,9 +52,7 @@ const canvas = getElement<HTMLCanvasElement>('#game');
 const context = getCanvasContext(canvas);
 
 interface GameMap {
-  id: string;
-  name: string;
-  description: string;
+  id: keyof Translation['maps'];
   path: Point[];
 }
 
@@ -62,8 +60,6 @@ interface GameMap {
 const maps: GameMap[] = [
   {
     id: 'detour',
-    name: 'Kiemurteleva rata',
-    description: 'Normaali',
     path: [
       { x: 0, y: 4 }, { x: 3, y: 4 }, { x: 3, y: 1 }, { x: 7, y: 1 },
       { x: 7, y: 7 }, { x: 11, y: 7 }, { x: 11, y: 3 }, { x: 15, y: 3 },
@@ -71,8 +67,6 @@ const maps: GameMap[] = [
   },
   {
     id: 'server-hall',
-    name: 'Pitkä rata',
-    description: 'Helppo',
     path: [
       { x: 0, y: 1 }, { x: 2, y: 1 }, { x: 2, y: 8 }, { x: 5, y: 8 },
       { x: 5, y: 2 }, { x: 9, y: 2 }, { x: 9, y: 8 }, { x: 13, y: 8 },
@@ -81,8 +75,6 @@ const maps: GameMap[] = [
   },
   {
     id: 'shortcut',
-    name: 'Oikopolku',
-    description: 'Vaikea',
     path: [
       { x: 0, y: 5 }, { x: 4, y: 5 }, { x: 4, y: 3 },
       { x: 10, y: 3 }, { x: 10, y: 6 }, { x: 15, y: 6 },
@@ -90,8 +82,6 @@ const maps: GameMap[] = [
   },
   {
     id: 'switchback',
-    name: 'Siksakrata',
-    description: 'Normaali',
     path: [
       { x: 0, y: 7 }, { x: 3, y: 7 }, { x: 3, y: 3 }, { x: 6, y: 3 },
       { x: 6, y: 6 }, { x: 9, y: 6 }, { x: 9, y: 2 },
@@ -170,18 +160,21 @@ function toPathPixels(mapPath: Point[]): Point[] {
 
 function getElement<T extends HTMLElement>(selector: string): T {
   const element = document.querySelector<T>(selector);
-  if (!element) throw new Error(`Sivulta puuttuu elementti: ${selector}`);
+  if (!element) throw new Error(`Missing page element: ${selector}`);
   return element;
 }
 
 function getCanvasContext(element: HTMLCanvasElement): CanvasRenderingContext2D {
   const canvasContext = element.getContext('2d');
-  if (!canvasContext) throw new Error('Selaimesi ei tue Canvas-piirtoa.');
+  if (!canvasContext) throw new Error('Canvas 2D is not available.');
   return canvasContext;
 }
 
-function setMessage(message: string): void {
-  ui.message.textContent = message;
+let currentMessage = (words: Translation) => words.idle;
+
+function setMessage(message: (words: Translation) => string): void {
+  currentMessage = message;
+  ui.message.textContent = message(t);
 }
 
 function updateUi(): void {
@@ -190,15 +183,15 @@ function updateUi(): void {
   ui.wave.textContent = String(wave);
   ui.waveButton.disabled = isWaveRunning || isGameOver;
   ui.waveButton.textContent = isGameOver
-    ? 'Peli päättyi'
-    : isWaveRunning ? 'Aalto käynnissä…' : 'Aloita aalto';
+    ? t.gameOver
+    : isWaveRunning ? t.waveRunning : t.copy.startWave;
   ui.waveStatus.hidden = waveEnemyCount === 0;
   if (waveEnemyCount > 0) {
     // Both defeated enemies and enemies that reached the goal count as resolved.
     const resolved = waveEnemyCount - enemiesToSpawn - enemies.length;
     ui.waveProgress.max = waveEnemyCount;
     ui.waveProgress.value = resolved;
-    const progressLabel = `Aalto ${wave} · ${resolved}/${waveEnemyCount} vihollista käsitelty`;
+    const progressLabel = t.waveProgress(wave, resolved, waveEnemyCount);
     if (ui.waveProgressLabel.textContent !== progressLabel) ui.waveProgressLabel.textContent = progressLabel;
   }
   if (inspectedTower) updateTowerActions(inspectedTower);
@@ -213,8 +206,8 @@ function chooseMap(mapId: string): void {
   }
   ui.playButton.disabled = selectedMap === null;
   ui.mapHelp.textContent = selectedMap
-    ? selectedMap.description
-    : 'Valitse kartta nähdäksesi sen tiedot.';
+    ? t.maps[selectedMap.id].difficulty
+    : t.copy.mapHelp;
 }
 
 function resetCurrentGame(): void {
@@ -231,7 +224,7 @@ function resetCurrentGame(): void {
   waveEnemyCount = 0;
   inspectTower(null);
   selectTower(null);
-  setMessage('Rakenna puolustuksesi ja aloita aalto.');
+  setMessage((words) => words.idle);
   updateUi();
   draw();
 }
@@ -242,12 +235,13 @@ function startSelectedMap(): void {
   path = currentMap.path;
   pathInPixels = toPathPixels(path);
   resetCurrentGame();
-  ui.activeMapName.textContent = currentMap.name;
+  ui.activeMapName.textContent = t.maps[currentMap.id].name;
   ui.menu.hidden = true;
   ui.gameScreen.hidden = false;
   isGameActive = true;
   startMusic();
-  setMessage(`${currentMap.name} valittu. Rakenna puolustuksesi ja aloita aalto.`);
+  const mapId = currentMap.id;
+  setMessage((words) => words.mapSelected(words.maps[mapId].name));
   draw();
 }
 
@@ -458,7 +452,8 @@ function startWave(): void {
     : wave >= 2 ? [...BASE_WAVE_ORDER, 'regenerator'] : BASE_WAVE_ORDER;
   spawnTimer = 0;
   isWaveRunning = true;
-  setMessage(bossWave ? `Aalto ${wave} · Bossi saapuu viimeisenä!` : `Aalto ${wave} lähestyy!`);
+  const waveNumber = wave;
+  setMessage((words) => words.waveStarted(waveNumber, bossWave));
   updateUi();
 }
 
@@ -646,7 +641,7 @@ function resolveEnemies(): void {
       if (lives <= 0) {
         isGameOver = true;
         isWaveRunning = false;
-        setMessage('Peli päättyi. Aloita alusta ja yritä uudelleen.');
+        setMessage((words) => words.gameOverHelp);
       }
     }
   }
@@ -686,8 +681,8 @@ function update(deltaTime: number): void {
       const reward = Math.min(MAX_WAVE_REWARD, FIRST_WAVE_REWARD + (wave - 1) * WAVE_REWARD_STEP);
       const bonus = lives === livesAtWaveStart ? FLAWLESS_WAVE_BONUS : 0;
       gold += reward + bonus;
-      const bonusText = bonus ? ` + ${bonus} kolikkoa täydestä torjunnasta` : '';
-      setMessage(`Aalto ${wave} päättyi. Palkkio: ${reward} kolikkoa${bonusText}.`);
+      const waveNumber = wave;
+      setMessage((words) => words.waveReward(waveNumber, reward, bonus));
     }
   }
   updateUi();
@@ -711,8 +706,8 @@ function selectTower(kind: TowerKind | null): void {
     button.setAttribute('aria-pressed', String(active));
   }
   ui.selectionHelp.textContent = kind === 'trap'
-    ? 'Aseta ansa vapaaseen ruutuun radalla.'
-    : kind ? `Rakenna ${TOWER_TYPES[kind].name.toLowerCase()} vapaaseen ruutuun radan ulkopuolelle.` : PLACEMENT_HELP;
+    ? t.placeTrap
+    : kind ? t.placeTower(t.towers[kind].name) : t.copy.placementHelp;
 }
 
 function towerCost(kind: TowerKind): number {
@@ -759,28 +754,31 @@ function inspectTower(tower: Tower | null): void {
   ui.towerDetails.hidden = tower === null;
   if (!tower) return;
   selectTower(null);
-  ui.towerDetailsTitle.textContent = TOWER_TYPES[tower.kind].name;
-  ui.sellTower.textContent = `Myy · +${saleRefund(tower)} kolikkoa`;
+  ui.towerDetailsTitle.textContent = t.towers[tower.kind].name;
+  ui.sellTower.textContent = `${t.copy.sell} · +${t.coins(saleRefund(tower))}`;
   ui.towerStats.textContent = tower.kind === 'trap'
-    ? `Latausaika ${trapRecharge(tower)} s`
-    : `Kantama ${towerRange(tower)} · Vahinko ${towerDamage(tower).toLocaleString('fi-FI')} · Laukaisuväli ${fireInterval(tower).toFixed(2).replace('.', ',')} s`;
+    ? t.trapStats(trapRecharge(tower))
+    : t.towerStats(towerRange(tower), towerDamage(tower), fireInterval(tower));
   for (const stat of statKeys) {
     const button = ui.statButtons[stat];
     const upgrade = STAT_UPGRADES[stat];
     const level = tower[stat];
     const cost = upgrade.costs[level];
+    const { name, effect } = t.stats[stat];
+    const levelText = t.level(level, upgrade.costs.length);
     button.hidden = !canUpgradeStat(tower, stat);
     button.textContent = cost === undefined
-      ? `${upgrade.name} · Taso ${level}/${upgrade.costs.length} (maksimi)`
-      : `${upgrade.name} · Taso ${level}/${upgrade.costs.length} · ${upgrade.effect} · ${cost} kolikkoa`;
+      ? `${name} · ${levelText} (${t.max})`
+      : `${name} · ${levelText} · ${effect} · ${t.coins(cost)}`;
   }
   ui.towerSpecialHelp.hidden = tower.kind === 'trap';
   for (const special of specialKeys) {
     const button = ui.specialButtons[special];
     const upgrade = SPECIAL_UPGRADES[special];
     button.hidden = tower.kind === 'trap';
-    const status = tower.special === special ? 'Valittu' : tower.special ? 'Lukittu' : `${upgrade.cost} kolikkoa`;
-    button.textContent = `${upgrade.name} · ${upgrade.effect} · ${status}`;
+    const status = tower.special === special ? t.selected : tower.special ? t.locked : t.coins(upgrade.cost);
+    const { name, effect } = t.specials[special];
+    button.textContent = `${name} · ${effect} · ${status}`;
   }
   updateTowerActions(tower);
 }
@@ -795,7 +793,8 @@ for (const stat of statKeys) {
     gold -= cost;
     tower[stat] += 1;
     inspectTower(tower);
-    setMessage(`${upgrade.name} parannettu tasolle ${tower[stat]}.`);
+    const level = tower[stat];
+    setMessage((words) => words.upgraded(words.stats[stat].name, level));
     updateUi();
   });
 }
@@ -808,7 +807,7 @@ for (const special of specialKeys) {
     gold -= upgrade.cost;
     tower.special = special;
     inspectTower(tower);
-    setMessage(`${upgrade.name} avattu.`);
+    setMessage((words) => words.unlocked(words.specials[special].name));
     updateUi();
   });
 }
@@ -821,7 +820,7 @@ ui.sellTower.addEventListener('click', () => {
   towers.splice(index, 1);
   gold += refund;
   inspectTower(null);
-  setMessage(`Puolustus myyty. Sait ${refund} kolikkoa.`);
+  setMessage((words) => words.sold(refund));
   updateUi();
 });
 
@@ -838,9 +837,7 @@ for (const kind of Object.keys(TOWER_TYPES) as TowerKind[]) {
   icon.textContent = type.icon;
   const label = document.createElement('span');
   const name = document.createElement('strong');
-  name.textContent = type.name;
   const description = document.createElement('small');
-  description.textContent = `${type.cost} kolikkoa · ${type.role}`;
   label.append(name, description);
   button.append(icon, label);
   button.addEventListener('click', () => {
@@ -873,17 +870,18 @@ canvas.addEventListener('click', (event) => {
   }
   const isTrap = selectedTower === 'trap';
   if (isPathCell(x, y) !== isTrap) {
-    setMessage(isTrap ? 'Ansan voi asettaa vain radalle.' : 'Tornia ei voi rakentaa polun päälle.');
+    setMessage((words) => isTrap ? words.trapOnly : words.towerOffPath);
     return;
   }
   const cost = towerCost(selectedTower);
   if (gold < cost) {
-    setMessage('Kolikot eivät riitä.');
+    setMessage((words) => words.tooPoor);
     return;
   }
   gold -= cost;
   towers.push({ ...center, kind: selectedTower, cooldown: 0, rangeLevel: 0, damageLevel: 0, rechargeLevel: 0, fireRateLevel: 0 });
-  setMessage(`${TOWER_TYPES[selectedTower].name} rakennettu!`);
+  const kind = selectedTower;
+  setMessage((words) => words.built(words.towers[kind].name));
   updateUi();
 });
 
@@ -900,18 +898,42 @@ ui.waveButton.addEventListener('click', startWave);
 ui.resetButton.addEventListener('click', resetCurrentGame);
 
 const enemyGuide = getElement<HTMLUListElement>('#enemy-guide');
-for (const profile of Object.values(ENEMY_PROFILES)) {
-  const entry = document.createElement('li');
-  const title = document.createElement('strong');
-  title.style.color = profile.color;
-  title.textContent = `${profile.mark} ${profile.name}`;
-  const stats = document.createElement('span');
-  stats.textContent = `Kestävyys ${profile.health} · Nopeus ${profile.speed} · ${profile.reward} kolikkoa`;
-  const info = document.createElement('span');
-  info.textContent = profile.info;
-  entry.append(title, stats, info);
-  enemyGuide.append(entry);
+function updateEnemyGuide(): void {
+  enemyGuide.replaceChildren();
+  for (const kind of Object.keys(ENEMY_PROFILES) as EnemyKind[]) {
+    const profile = ENEMY_PROFILES[kind];
+    const entry = document.createElement('li');
+    const title = document.createElement('strong');
+    title.style.color = profile.color;
+    title.textContent = `${profile.mark} ${t.enemies[kind].name}`;
+    const stats = document.createElement('span');
+    stats.textContent = t.enemyStats(profile.health, profile.speed, profile.reward);
+    const info = document.createElement('span');
+    info.textContent = t.enemies[kind].info;
+    entry.append(title, stats, info);
+    enemyGuide.append(entry);
+  }
 }
 
-updateUi();
+setupLanguage(() => {
+  for (const button of ui.mapButtons) {
+    const map = maps.find(({ id }) => id === button.dataset.map);
+    if (!map) continue;
+    const { name, difficulty } = t.maps[map.id];
+    button.querySelector('strong')!.textContent = name;
+    button.querySelector('small')!.textContent = difficulty;
+    button.querySelector('svg')!.setAttribute('aria-label', t.mapPreview(name));
+  }
+  for (const [kind, button] of towerButtons) {
+    button.querySelector('strong')!.textContent = t.towers[kind].name;
+    button.querySelector('small')!.textContent = `${t.coins(towerCost(kind))} · ${t.towers[kind].role}`;
+  }
+  chooseMap(selectedMap?.id ?? '');
+  ui.activeMapName.textContent = t.maps[currentMap.id].name;
+  selectTower(selectedTower);
+  if (inspectedTower) inspectTower(inspectedTower);
+  updateEnemyGuide();
+  ui.message.textContent = currentMessage(t);
+  updateUi();
+});
 requestAnimationFrame(frame);

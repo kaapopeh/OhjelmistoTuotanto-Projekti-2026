@@ -1,139 +1,76 @@
-# Kehitysohjeet
+# Contributing
 
-Ryhmän yhteiset säännöt tehtävienhallintaan sekä Gitin ja GitHubin käyttöön. Tavoitteena on, että kaikki työ näkyy issueina, `main` pysyy aina toimivana ja jokainen muutos käy läpi koodikatselmoinnin.
+These guidelines cover issue management, Git, and GitHub. Track work in issues, keep `main` playable, and review changes before merging.
 
-## Työnkulku lyhyesti
+## Workflow
 
-1. Valitse avoin issue, jolla ei ole tekijää, ja merkitse se itsellesi.
-2. Luo haara: `feature/12-sniper-tower`. (12 kuvaa issuen numerota, näät sen issuesta)
-3. Avaa valmiista työstä PR, jonka kuvauksessa on `Closes #12` (#12 = issuen numero).
-4. Kun PR on hyväksytty ja mergetty, issue sulkeutuu automaattisesti.
+1. Pick an unassigned open issue and assign it to yourself.
+2. Start a branch from the latest `main`, such as `feature/12-sniper-tower`. The number is the issue number.
+3. Push your branch and open a pull request (PR) against `main`. Add `Closes #12` to link the issue.
+4. After the PR is approved and merged, GitHub closes the linked issue.
 
-## Tehtävienhallinta
+## Issues
 
-Projektin tehtävät hallitaan GitHub Issuesilla.
+- Keep each issue small enough for one branch and PR, ideally one to three days of work. Split larger tasks into sub-issues.
+- Use the **Feature**, **Bug report**, or **Other task** template. Write an English title that describes the work, such as *Add sniper tower*.
+- Add acceptance criteria and record decisions in the issue, including decisions made elsewhere.
+- Assign an issue to yourself before starting. If you stop working on it, unassign yourself and leave a note on where you stopped.
+- Start with issues labelled `priority: high`. Search for available work with `is:open is:issue no:assignee`.
 
-### Issuet
+### Labels and branches
 
-- Yksi tehtävä on yksi issue. Sopiva koko on 1–3 päivän työ, joka mahtuu yhteen haaraan ja PR:ään. Isot kokonaisuudet pilkotaan *sub-issueiksi*.
-- Kirjaa bugit ja ideat issueiksi heti, jotta mikään ei jää keskustelujen varaan.
-- Issue luodaan pohjasta: *Ominaisuus*, *Bugi* tai *Muu tehtävä*. Otsikko kirjoitetaan englanniksi ja kertoo, mitä tehdään, esim. *Add sniper tower*.
-- Jokaisessa issuessa on **hyväksymiskriteerit**, eli lista ehdoista, joiden täyttyessä tehtävä on valmis.
-- Tehtävää koskevat päätökset kirjataan issuen kommentteihin, vaikka niistä olisi sovittu muualla.
+Use one issue type label and the corresponding branch prefix.
 
-### Labelit
-
-Jokaisella issuella on täsmälleen yksi tyyppilabel. Tyypit vastaavat haaratyyppejä.
-
-| Label | Käyttötarkoitus | Haara |
+| Label | Purpose | Branch prefix |
 | --- | --- | --- |
-| `feature` | Uusi ominaisuus | `feature/` |
-| `bug` | Virhe | `fix/` |
-| `refactor` | Koodin rakenteen parannus | `refactor/` |
-| `docs` | Dokumentaatio | `docs/` |
-| `test` | Testit | `test/` |
-| `chore` | Riippuvuudet, konfiguraatio ja ylläpito | `chore/` |
+| `feature` | New functionality | `feature/` |
+| `bug` | Bug fix | `fix/` |
+| `refactor` | Internal code improvements | `refactor/` |
+| `docs` | Documentation | `docs/` |
+| `test` | Tests | `test/` |
+| `chore` | Dependencies, configuration, or maintenance | `chore/` |
 
-Lisäksi käytössä ovat seuraavat labelit:
+Other labels include `priority: high` for urgent work, `good first issue` for accessible starter tasks, and `discussion` for decisions the group should discuss before implementation.
 
-- `priority: high` merkitsee kiireellisen tehtävän, joka tehdään ensin.
-- `good first issue` merkitsee helpon aloitustehtävän.
-- `discussion` merkitsee asian, josta sovitaan ryhmän kanssa ennen toteutusta.
+### Issue status
 
-### Vastuuhenkilö
-
-- Kun aloitat tehtävän, merkitse se itsellesi (*Assignees*). Älä aloita tehtävää, jolla on jo tekijä.
-- Jos jätät tehtävän kesken, poista merkintä ja kirjoita issueen, mihin jäit.
-
-### Tehtävän tila
-
-Tehtävän tila näkyy suoraan issuesta:
-
-| Tila | Miten näkyy |
+| Status | How to recognise it |
 | --- | --- |
-| Vapaa | Avoin issue ilman tekijää |
-| Työn alla | Issuella on tekijä (*Assignee*) |
-| Katselmoinnissa | Issueen on linkitetty avoin PR (`Closes #12`) |
-| Valmis | Issue on suljettu, kun PR mergettiin |
+| Available | Open and unassigned |
+| In progress | The issue has an assignee |
+| In review | An open PR links the issue |
+| Completed | The change is in `main` and the issue is closed |
 
-Seuraavaksi tehdään ensin `priority: high` -tehtävät. Vapaat tehtävät löytyvät haulla `is:open is:issue no:assignee`.
+Close an issue after its change reaches `main`. For work the group chooses not to do, use **Close as not planned** and leave a reason.
 
-Issue suljetaan vasta, kun muutos on `main`-haarassa. Jos tehtävää ei tehdä, issue suljetaan valinnalla *Close as not planned* ja kommentissa kerrotaan syy.
+## Branches and commits
 
-## Perusperiaatteet
-
-- `main`-haaraan ei pushata suoraan. Kaikki muutokset tulevat Pull Requestin (PR) kautta.
-- Jokainen tehtävä tehdään omassa haarassaan, joka luodaan ajantasaisesta `main`-haarasta.
-- Yksi haara ja yksi PR käsittelee yhden asian. Pienet PR:t on helpompi katselmoida.
-- Commit-viestit, haarojen nimet ja PR-otsikot kirjoitetaan englanniksi.
-
-## Haarat
-
-Haaran nimi muodostetaan tyypistä ja lyhyestä kuvauksesta: `<tyyppi>/<kuvaus>`. Käytä pieniä kirjaimia ja erota sanat väliviivalla. Jos tehtävällä on GitHub-issue, lisää sen numero alkuun.
-
-| Tyyppi | Käyttötarkoitus | Esimerkki |
-| --- | --- | --- |
-| `feature/` | Uusi ominaisuus | `feature/12-sniper-tower` |
-| `fix/` | Bugikorjaus | `fix/enemy-path-offset` |
-| `refactor/` | Koodin rakenteen parannus ilman toiminnallista muutosta | `refactor/split-game-loop` |
-| `docs/` | Dokumentaatio, kuten README | `docs/git-guidelines` |
-| `test/` | Testien lisääminen tai korjaaminen | `test/tower-targeting` |
-| `chore/` | Riippuvuudet, konfiguraatio ja muu ylläpito | `chore/update-vite` |
+- Make changes on a separate branch and open a PR. Do not push directly to `main`.
+- Use `<type>/<issue-number>-<short-description>` when a task has an issue. Use lowercase letters and hyphens between words.
+- Keep the branch up to date if `main` changes. The branch author resolves conflicts before merging.
+- Write branch names, PR titles, and commit messages in English.
+- Write a short imperative commit title, such as `Add sniper tower with long range`. Start with a capital letter and omit the final period. Explain why in the commit body when needed.
+- Keep commits focused and avoid vague titles such as `fix` or `wip`.
 
 ```sh
 git switch main
 git pull
-git switch -c feature/sniper-tower
+git switch -c feature/12-sniper-tower
 ```
 
-Pidä haara ajan tasalla, jos `main` on muuttunut työn aikana: `git pull origin main`. Konfliktit ratkaisee haaran tekijä ennen mergeä.
+## Pull requests and review
 
-## Commit-viestit
+Use the [PR template](.github/pull_request_template.md) to describe what changed, why, and how you checked it. Include a screenshot or short video for visible UI changes. Link the issue with `Closes #12` when the PR completes it.
 
-- Otsikkorivi on lyhyt (enintään noin 50–72 merkkiä) ja kirjoitetaan käskymuodossa: *Add*, *Fix*, *Remove*, ei *Added* tai *Fixes*.
-- Otsikko alkaa isolla kirjaimella eikä pääty pisteeseen.
-- Tarvittaessa otsikon jälkeen tyhjä rivi ja lyhyt selitys siitä, **miksi** muutos tehtiin.
-- Commitoi pieninä, loogisina kokonaisuuksina. Vältä viestejä kuten `fix`, `wip` tai `asdf`.
+Before opening the PR, run `npm run build`, check the change in the browser with `npm run dev`, and remove unnecessary debug logs and commented-out code.
 
-```text
-Add sniper tower with long range
+At least one other group member should approve the PR. Reviewers check that the change is understandable and works, and can run the branch locally if needed. Address comments by making a change or replying. Keep feedback about the code.
 
-Sniper tower costs 120 coins and fires slowly but deals
-high damage. Gives players an option against tough enemies.
-```
+Once approved, the author selects **Squash and merge** and deletes the feature branch. Use draft PRs when you want feedback on work in progress.
 
-## Pull Requestit
+## Repository hygiene
 
-Kun tehtävä on valmis, pushaa haara ja avaa PR `main`-haaraan.
-
-**PR:n tiedot**
-
-- **Otsikko:** lyhyt kuvaus muutoksesta, samaan tapaan kuin commit-viesti.
-- **Kuvaus:** mitä muutettiin ja miksi.
-- **Testaus:** miten muutos on testattu, esimerkiksi mitä pelissä kokeiltiin.
-- **Kuvakaappaus** tai lyhyt video, jos muutos näkyy käyttöliittymässä.
-- **Issue-linkitys:** `Closes #12` sulkee issuen automaattisesti mergen yhteydessä.
-
-Repossa on PR-pohja (`.github/pull_request_template.md`), joka täyttää rungon valmiiksi.
-
-**Ennen PR:n avaamista**
-
-- `npm run build` menee läpi ilman virheitä.
-- Peli käynnistyy ja muutos toimii selaimessa (`npm run dev`).
-- Ylimääräiset `console.log`-rivit ja kommentoitu koodi on poistettu.
-
-**Katselmointi ja merge**
-
-- Vähintään **yksi muu ryhmän jäsen** hyväksyy (Approve) PR:n ennen mergeä. Omaa PR:ää ei hyväksytä itse.
-- Katselmoija tarkistaa, että koodi on ymmärrettävää ja muutos toimii. Tarvittaessa haara ajetaan omalla koneella.
-- Kommentit käsitellään joko korjaamalla tai vastaamalla. Keskustelu pidetään asiallisena ja kohdistetaan koodiin, ei henkilöön.
-- PR:n mergeää sen tekijä hyväksynnän jälkeen. Käytä **Squash and merge** -vaihtoehtoa, jolloin `main`-historiaan jää yksi siisti commit per PR.
-- Haara poistetaan mergen jälkeen.
-- Keskeneräisen työn voi avata **Draft PR**:nä, jos haluaa palautetta jo työn aikana.
-
-## Muuta huomioitavaa
-
-- Älä commitoi `node_modules/`- tai `dist/`-kansioita, salasanoja tai API-avaimia. `.gitignore` hoitaa yleisimmät tapaukset.
-- Tarkista ennen commitia `git status` ja `git diff`, jotta mukaan ei päädy vahingossa ylimääräisiä tiedostoja.
-- Älä käytä `git push --force` -komentoa jaettuihin haaroihin, ja `main`-haaraan ei koskaan.
-- Sovi isommista muutoksista, kuten tiedostorakenteen muuttamisesta, ryhmän kanssa etukäteen, jotta vältetään hankalat konfliktit.
+- Keep `node_modules/`, `dist/`, passwords, and API keys out of Git.
+- Check `git status` and `git diff` before committing.
+- Do not force push shared branches.
+- Discuss larger changes such as moving files with the group early to avoid conflicts.
