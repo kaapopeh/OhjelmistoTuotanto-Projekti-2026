@@ -26,6 +26,7 @@ interface GameMap {
   path: Point[];
 }
 
+// Map routes are defined in grid coordinates.
 const maps: GameMap[] = [
   {
     id: 'detour',
@@ -88,6 +89,7 @@ const ui = {
 };
 
 function toPathPixels(mapPath: Point[]): Point[] {
+  // Place each waypoint at the centre of its tile.
   return mapPath.map(({ x, y }) => ({
     x: x * CELL_SIZE + CELL_SIZE / 2,
     y: y * CELL_SIZE + CELL_SIZE / 2,
@@ -250,7 +252,6 @@ function draw(): void {
     context.save();
     context.translate(enemy.x, enemy.y);
     if (enemy.kind === 'runner') {
-      // A sharp, bright silhouette signals that this enemy is fast and fragile.
       context.beginPath();
       context.moveTo(0, -10);
       context.lineTo(9, 0);
@@ -265,7 +266,6 @@ function draw(): void {
       context.fillStyle = '#6d4e16';
       context.fillRect(-3, -2, 6, 4);
     } else if (enemy.kind === 'armored') {
-      // The broad plated shape marks the slow, high-health enemy.
       context.beginPath();
       context.roundRect(-10, -11, 20, 22, 4);
       context.fillStyle = '#7584b7';
@@ -278,7 +278,6 @@ function draw(): void {
       context.fillStyle = '#dce3ff';
       context.fillRect(-3, -2, 6, 4);
     } else {
-      // The red mask identifies a standard spy.
       context.beginPath();
       context.arc(0, 0, 9, 0, Math.PI * 2);
       context.fillStyle = '#e47768';
@@ -325,7 +324,7 @@ function isPathCell(cellX: number, cellY: number): boolean {
 function startWave(): void {
   if (isWaveRunning || isGameOver) return;
   wave += 1;
-  livesAtWaveStart = lives;
+  livesAtWaveStart = lives; // Used to check for a flawless wave.
   enemiesToSpawn = 5 + wave * 2;
   enemiesSpawnedThisWave = 0;
   spawnTimer = 0;
@@ -339,6 +338,7 @@ function spawnEnemy(): void {
   if (!start) return;
   const kind = ENEMY_WAVE_ORDER[enemiesSpawnedThisWave % ENEMY_WAVE_ORDER.length] ?? 'agent';
   const profile = ENEMY_PROFILES[kind];
+  // Each enemy type gains one health point every other wave.
   const waveScaling = Math.floor((wave - 1) / 2);
   const health = profile.health + waveScaling;
   enemiesSpawnedThisWave += 1;
@@ -357,6 +357,7 @@ function spawnEnemy(): void {
 
 function moveEnemy(enemy: Enemy, deltaTime: number): void {
   let distanceToMove = enemy.speed * deltaTime;
+  // Carry any remaining movement around the corner onto the next segment.
   while (distanceToMove > 0 && enemy.segment < pathInPixels.length) {
     const start = pathInPixels[enemy.segment - 1];
     const end = pathInPixels[enemy.segment];
@@ -381,6 +382,7 @@ function updateTowers(deltaTime: number): void {
     tower.cooldown -= deltaTime;
     if (tower.cooldown > 0) continue;
     const range = tower.kind === 'trap' ? TRAP_RANGE : TOWER_RANGE;
+    // Target the enemy furthest along the route within range.
     const target = enemies.reduce<Enemy | null>((furthestAlong, enemy) => {
       if (enemy.hp <= 0 || enemy.segment >= pathInPixels.length) return furthestAlong;
       if (Math.hypot(enemy.x - tower.x, enemy.y - tower.y) >= range) return furthestAlong;
@@ -389,6 +391,7 @@ function updateTowers(deltaTime: number): void {
     }, null);
     if (!target) continue;
     if (tower.kind === 'trap') {
+      // The trap catches one enemy immediately, then recharges.
       target.hp = 0;
       tower.cooldown = TRAP_RECHARGE;
       continue;
@@ -451,6 +454,7 @@ function update(deltaTime: number): void {
     updateProjectiles(deltaTime);
     resolveEnemies();
 
+    // Finish the wave after the last enemy has spawned and been resolved.
     if (isWaveRunning && enemiesToSpawn === 0 && enemies.length === 0) {
       isWaveRunning = false;
       const reward = FIRST_WAVE_REWARD + (wave - 1) * WAVE_REWARD_STEP;
@@ -465,6 +469,7 @@ function update(deltaTime: number): void {
 }
 
 function frame(time: number): void {
+  // Cap the time step after a long pause, such as switching tabs.
   const deltaTime = Math.min((time - lastFrameTime) / 1000 || 0, 0.05);
   lastFrameTime = time;
   update(deltaTime);
@@ -490,6 +495,7 @@ ui.trapButton.addEventListener('click', () => {
 });
 
 function cellAtPointer(event: MouseEvent): Point {
+  // Convert the displayed canvas position to a grid cell.
   const bounds = canvas.getBoundingClientRect();
   return {
     x: Math.floor(((event.clientX - bounds.left) * canvas.width / bounds.width) / CELL_SIZE),
