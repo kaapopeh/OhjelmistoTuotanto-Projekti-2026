@@ -1,13 +1,13 @@
-name: Bugi
-description: Virhe pelissä tai koodissa
+name: Bug report
+description: A problem in the game or code
 title: "Fix "
 labels: ["bug"]
 body:
   - type: textarea
     id: steps
     attributes:
-      label: Toistaminen
-      description: Miten virheen saa toistettua?
+      label: Steps to reproduce
+      description: How can someone reproduce the problem?
       value: |
         1.
         2.
@@ -16,18 +16,18 @@ body:
   - type: textarea
     id: expected
     attributes:
-      label: Odotettu toiminta
+      label: Expected behaviour
     validations:
       required: true
   - type: textarea
     id: actual
     attributes:
-      label: Havaittu toiminta
-      description: Lisää kuvakaappaus tai virheilmoitus selaimen konsolista, jos mahdollista.
+      label: Actual behaviour
+      description: Include a screenshot or browser console error if available.
     validations:
       required: true
   - type: input
     id: browser
     attributes:
-      label: Selain
+      label: Browser
       placeholder: Chrome 131, macOS

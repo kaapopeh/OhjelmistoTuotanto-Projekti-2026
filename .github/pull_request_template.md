@@ -1,19 +1,19 @@
-## Mitä muutettiin ja miksi
+## What changed and why
 
-<!-- Lyhyt kuvaus muutoksesta ja sen syystä. -->
+<!-- Briefly describe the change and its reason. -->
 
-## Testaus
+## Verification
 
-<!-- Miten muutos testattiin? Mitä pelissä kokeiltiin? -->
+<!-- Describe the build or the behaviour you checked in the game. -->
 
-## Kuvakaappaukset
+## Screenshots
 
-<!-- Jos muutos näkyy käyttöliittymässä. Muuten poista tämä osio. -->
+<!-- Add one for UI changes, or remove this section. -->
 
-## Tarkistuslista
+## Checklist
 
-- [ ] `npm run build` menee läpi
-- [ ] Muutos toimii selaimessa
-- [ ] Ylimääräiset `console.log`-rivit on poistettu
+- [ ] `npm run build` passes
+- [ ] The change works in the browser
+- [ ] Unnecessary `console.log` statements are removed
 
 Closes #

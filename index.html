@@ -9,13 +9,17 @@
   </head>
   <body>
     <main class="game-shell">
+      <div class="language-switch" role="group" aria-label="Kieli" data-i18n-label="language">
+        <button type="button" data-language="fi" lang="fi" aria-pressed="true"><span class="flag flag-fi" aria-hidden="true"></span> Suomi</button>
+        <button type="button" data-language="en" lang="en" aria-pressed="false"><span class="flag flag-en" aria-hidden="true"></span> English</button>
+      </div>
       <section id="map-menu" class="menu-screen" aria-labelledby="menu-title">
-        <p class="eyebrow">OHJELMISTOTUOTANNON PROJEKTI</p>
+        <p class="eyebrow" data-i18n="project">Ohjelmistotuotannon projekti</p>
         <h1 id="menu-title">Tower Defence</h1>
-        <p class="menu-intro">Valitse puolustettava kartta ja valmistaudu vihollisaaltoihin.</p>
+        <p class="menu-intro" data-i18n="intro">Valitse puolustettava kartta ja valmistaudu vihollisaaltoihin.</p>
 
-        <h2>Valitse kartta</h2>
-        <div class="map-options" role="group" aria-label="Karttavalinnat">
+        <h2 data-i18n="chooseMap">Valitse kartta</h2>
+        <div class="map-options" role="group" aria-label="Karttavalinnat" data-i18n-label="mapOptions">
           <button class="map-card" type="button" data-map="detour" aria-pressed="false">
             <svg class="map-preview" viewBox="0 0 160 100" role="img" aria-label="Kiemurtelevan radan reitti">
               <path class="preview-track" d="M5 45 H35 V15 H75 V75 H115 V35 H155" />
@@ -64,14 +68,14 @@
             <span class="map-check" aria-hidden="true">✓</span>
           </button>
         </div>
-        <p id="map-help" class="menu-hint" aria-live="polite">Valitse kartta nähdäksesi sen tiedot.</p>
-        <button id="play-button" class="primary play-button" type="button" disabled>Aloita peli</button>
+        <p id="map-help" class="menu-hint" aria-live="polite"></p>
+        <button id="play-button" class="primary play-button" type="button" data-i18n="play" disabled>Aloita peli</button>
       </section>
 
       <section id="game-screen" class="game-screen" hidden>
         <header class="topbar">
           <div>
-            <p class="eyebrow">OHJELMISTOTUOTANNON PROJEKTI</p>
+            <p class="eyebrow" data-i18n="project">Ohjelmistotuotannon projekti</p>
             <h1>Tower Defence</h1>
             <p id="active-map-name" class="active-map-name"></p>
           </div>
@@ -79,21 +83,21 @@
             <div class="stats" aria-live="polite">
               <span>❤️ <b id="lives">10</b></span>
               <span>🪙 <b id="gold">100</b></span>
-              <span>🌊 Aalto <b id="wave">0</b></span>
+              <span>🌊 <label data-i18n="wave">Aalto</label> <b id="wave">0</b></span>
             </div>
-            <button id="menu-button" class="secondary menu-button" type="button">Vaihda karttaa</button>
+            <button id="menu-button" class="secondary menu-button" type="button" data-i18n="changeMap">Vaihda karttaa</button>
           </div>
         </header>
 
         <div class="layout">
           <div class="board-wrap">
-            <canvas id="game" width="800" height="500" aria-label="Tower defence -pelikenttä"></canvas>
-            <div id="message" class="message" role="status">Rakenna puolustuksesi ja aloita aalto.</div>
+            <canvas id="game" width="800" height="500" aria-label="Tower Defence -pelikenttä" data-i18n-label="board"></canvas>
+            <div id="message" class="message" role="status"></div>
           </div>
           <aside class="panel">
-            <h2>Puolustus</h2>
-            <div id="tower-list" class="tower-list" role="group" aria-label="Rakennettavat tornit"></div>
-            <p id="selection-help" class="hint">Valitse rakennettava puolustus tai paina kentällä olevaa tornia tai ansaa.</p>
+            <h2 data-i18n="defence">Puolustus</h2>
+            <div id="tower-list" class="tower-list" role="group" aria-label="Rakennettavat tornit" data-i18n-label="buildable"></div>
+            <p id="selection-help" class="hint"></p>
             <section id="tower-details" class="tower-details" aria-labelledby="tower-details-title" hidden>
               <h3 id="tower-details-title">Puolustus</h3>
               <p id="tower-stats"></p>
@@ -103,32 +107,32 @@
               <button id="upgrade-recharge" class="secondary" type="button" hidden></button>
               <button id="upgrade-pierce" class="secondary" type="button" hidden></button>
               <button id="upgrade-poison" class="secondary" type="button" hidden></button>
-              <p id="tower-special-help" hidden>Valitse yksi erikoiskyky. Valinta on pysyvä tälle tornille.</p>
+              <p id="tower-special-help" data-i18n="specialHelp" hidden>Valitse yksi erikoiskyky. Valinta on pysyvä tälle tornille.</p>
               <button id="sell-tower" class="secondary" type="button">Myy</button>
             </section>
             <button id="wave-button" class="primary" type="button">Aloita aalto</button>
-            <button id="reset-button" class="secondary" type="button">Aloita alusta</button>
+            <button id="reset-button" class="secondary" type="button" data-i18n="reset">Aloita alusta</button>
             <label id="wave-status" class="wave-status" for="wave-progress" hidden>
               <span id="wave-progress-label"></span>
               <progress id="wave-progress" value="0" max="1"></progress>
             </label>
-            <div class="music-controls" role="group" aria-label="Taustamusiikki">
+            <div class="music-controls" role="group" aria-label="Taustamusiikki" data-i18n-label="music">
               <p id="music-track"></p>
-              <button id="music-toggle" class="secondary" type="button" aria-pressed="false">Mykistä musiikki</button>
-              <button id="music-next" class="secondary" type="button">Seuraava kappale</button>
+              <button id="music-toggle" class="secondary" type="button" aria-pressed="false" data-i18n="mute">Mykistä musiikki</button>
+              <button id="music-next" class="secondary" type="button" data-i18n="nextTrack">Seuraava kappale</button>
             </div>
             <div class="rules">
-              <h3>Pelin tavoite</h3>
-              <p>Estä vihollisia pääsemästä reitin loppuun. Jokainen läpi päässyt vähentää elämiä yhdellä.</p>
-              <p>Saat kolikoita torjutuista vihollisista ja läpäistyistä aalloista. Jos yksikään vihollinen ei pääse läpi, saat 10 lisäkolikkoa.</p>
-              <p>Ansa nappaa yhden kohdalleen tulevan vihollisen ja latautuu 5 sekuntia.</p>
+              <h3 data-i18n="objective">Pelin tavoite</h3>
+              <p data-i18n="livesRule"></p>
+              <p data-i18n="coinsRule"></p>
+              <p data-i18n="trapRule"></p>
             </div>
             <details class="enemy-types">
-              <summary>Viholliset</summary>
-              <p>Alla näkyvät perusarvot. Nopeus ja kestävyys kasvavat aaltojen edetessä.</p>
+              <summary data-i18n="enemies">Viholliset</summary>
+              <p data-i18n="enemyGuide"></p>
               <ul id="enemy-guide"></ul>
             </details>
-            <p class="credit">Prototyyppi · HTML, CSS ja TypeScript</p>
+            <p class="credit" data-i18n="credit">Prototyyppi · HTML, CSS ja TypeScript</p>
           </aside>
         </div>
       </section>
