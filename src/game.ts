@@ -65,6 +65,25 @@ const maps: GameMap[] = [
       { x: 13, y: 1 }, { x: 15, y: 1 },
     ],
   },
+  {
+    id: 'shortcut',
+    name: 'Oikopolku',
+    description: 'Vaikea',
+    path: [
+      { x: 0, y: 5 }, { x: 4, y: 5 }, { x: 4, y: 3 },
+      { x: 10, y: 3 }, { x: 10, y: 6 }, { x: 15, y: 6 },
+    ],
+  },
+  {
+    id: 'switchback',
+    name: 'Siksakrata',
+    description: 'Normaali',
+    path: [
+      { x: 0, y: 7 }, { x: 3, y: 7 }, { x: 3, y: 3 }, { x: 6, y: 3 },
+      { x: 6, y: 6 }, { x: 9, y: 6 }, { x: 9, y: 2 },
+      { x: 12, y: 2 }, { x: 12, y: 4 }, { x: 15, y: 4 },
+    ],
+  },
 ];
 let currentMap = maps[0]!;
 let selectedMap: GameMap | null = null;

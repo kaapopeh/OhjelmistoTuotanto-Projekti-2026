@@ -8,7 +8,7 @@ Asenna riippuvuudet kerran komennolla `npm install` ja käynnistä kehityspalvel
 
 ## Pelaaminen
 
-1. Valitse aloitusvalikosta **Kiemurteleva rata** tai **Pitkä rata** ja paina **Aloita peli**.
+1. Valitse aloitusvalikosta **Kiemurteleva rata**, **Pitkä rata**, **Oikopolku** tai **Siksakrata** ja paina **Aloita peli**.
 2. Sijoita **Perustorni** vapaaseen ruutuun radan ulkopuolelle 50 kolikolla. **Ansa** maksaa 75 kolikkoa ja käy vain radalle. Se nappaa yhden kohdalleen tulevan vihollisen ja latautuu viisi sekuntia.
 3. Paina **Aloita aalto**. Etenemispalkki näyttää, montako vihollista on torjuttu tai päässyt maaliin. Seuraavan aallon voi aloittaa, kun kaikki ovat poistuneet kentältä.
 4. Torjutusta kiitäjästä saa 8, vakoojasta 12 ja panssaroidusta vihollisesta 16 kolikkoa. Maaliin päässeestä vihollisesta ei saa kolikoita.
