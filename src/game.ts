@@ -24,8 +24,9 @@ const statKeys = ['rangeLevel', 'damageLevel', 'rechargeLevel'] as const;
 const specialKeys = ['pierce', 'poison'] as const satisfies readonly TowerSpecial[];
 type TowerStat = typeof statKeys[number];
 const PLACEMENT_HELP = 'Valitse rakennettava puolustus tai paina kentällä olevaa tornia tai ansaa.';
-const FIRST_WAVE_REWARD = 20;
-const WAVE_REWARD_STEP = 5;
+const FIRST_WAVE_REWARD = 15;
+const WAVE_REWARD_STEP = 2;
+const MAX_WAVE_REWARD = 25;
 const FLAWLESS_WAVE_BONUS = 10;
 const ENEMY_PROFILES: Record<EnemyKind, { name: string; speed: number; health: number; reward: number }> = {
   runner: { name: 'Kiitäjä', speed: 78, health: 1, reward: 8 },
@@ -83,6 +84,7 @@ let isGameOver = false;
 let isGameActive = false;
 let lastFrameTime = 0;
 let enemiesToSpawn = 0;
+let waveEnemyCount = 0;
 let enemiesSpawnedThisWave = 0;
 let spawnTimer = 0;
 let mouseCell: Point | null = null;
@@ -98,6 +100,9 @@ const ui = {
   gold: getElement<HTMLElement>('#gold'),
   lives: getElement<HTMLElement>('#lives'),
   wave: getElement<HTMLElement>('#wave'),
+  waveStatus: getElement<HTMLElement>('#wave-status'),
+  waveProgress: getElement<HTMLProgressElement>('#wave-progress'),
+  waveProgressLabel: getElement<HTMLElement>('#wave-progress-label'),
   message: getElement<HTMLElement>('#message'),
   towerButton: getElement<HTMLButtonElement>('#tower-button'),
   trapButton: getElement<HTMLButtonElement>('#trap-button'),
@@ -152,6 +157,15 @@ function updateUi(): void {
   ui.waveButton.textContent = isGameOver
     ? 'Peli päättyi'
     : isWaveRunning ? 'Aalto käynnissä…' : 'Aloita aalto';
+  ui.waveStatus.hidden = waveEnemyCount === 0;
+  if (waveEnemyCount > 0) {
+    // Both defeated enemies and enemies that reached the goal count as resolved.
+    const resolved = waveEnemyCount - enemiesToSpawn - enemies.length;
+    ui.waveProgress.max = waveEnemyCount;
+    ui.waveProgress.value = resolved;
+    const progressLabel = `Aalto ${wave} · ${resolved}/${waveEnemyCount} vihollista käsitelty`;
+    if (ui.waveProgressLabel.textContent !== progressLabel) ui.waveProgressLabel.textContent = progressLabel;
+  }
   if (inspectedTower) updateTowerActions(inspectedTower);
 }
 
@@ -179,6 +193,7 @@ function resetCurrentGame(): void {
   isGameOver = false;
   spawnTimer = 0;
   enemiesToSpawn = 0;
+  waveEnemyCount = 0;
   inspectTower(null);
   selectTower(null);
   setMessage('Rakenna puolustuksesi ja aloita aalto.');
@@ -367,10 +382,11 @@ function isPathCell(cellX: number, cellY: number): boolean {
 }
 
 function startWave(): void {
-  if (isWaveRunning || isGameOver) return;
+  if (!isGameActive || isWaveRunning || isGameOver) return;
   wave += 1;
   livesAtWaveStart = lives; // Used to check for a flawless wave.
-  enemiesToSpawn = 5 + wave * 2;
+  waveEnemyCount = 5 + wave * 2;
+  enemiesToSpawn = waveEnemyCount;
   enemiesSpawnedThisWave = 0;
   spawnTimer = 0;
   isWaveRunning = true;
@@ -512,7 +528,7 @@ function resolveEnemies(): void {
       gold += enemy.reward;
       enemy.dead = true;
     } else if (enemy.segment >= pathInPixels.length) {
-      lives -= 1;
+      lives = Math.max(0, lives - 1);
       enemy.dead = true;
       if (lives <= 0) {
         isGameOver = true;
@@ -549,7 +565,7 @@ function update(deltaTime: number): void {
     // Finish the wave after the last enemy has spawned and been resolved.
     if (isWaveRunning && enemiesToSpawn === 0 && enemies.length === 0) {
       isWaveRunning = false;
-      const reward = FIRST_WAVE_REWARD + (wave - 1) * WAVE_REWARD_STEP;
+      const reward = Math.min(MAX_WAVE_REWARD, FIRST_WAVE_REWARD + (wave - 1) * WAVE_REWARD_STEP);
       const bonus = lives === livesAtWaveStart ? FLAWLESS_WAVE_BONUS : 0;
       gold += reward + bonus;
       const bonusText = bonus ? ` + ${bonus} kolikkoa täydestä torjunnasta` : '';

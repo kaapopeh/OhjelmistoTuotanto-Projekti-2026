@@ -58,6 +58,8 @@ h2 { font:600 20px 'Space Grotesk',sans-serif; margin-bottom:18px; }
 .tower-details p { color:#d1ddd5; font-size:12px; line-height:1.45; margin:8px 0; }
 .tower-details button:disabled { opacity:.55; cursor:not-allowed; }
 .tower-details button:last-child { border-color:#a57965; }
+.wave-status { grid-column:1/-1; margin-top:12px; color:#d1ddd5; font-size:12px; }
+.wave-status progress { display:block; width:100%; margin-top:5px; accent-color:#8bd2ab; }
 button.primary,button.secondary { border-radius:9px; padding:12px; font:600 13px 'DM Sans',sans-serif; cursor:pointer; }
 button.primary { color:#102219; background:#8bd2ab; border:0; }
 button.primary:hover { background:#a2e5bd; }
