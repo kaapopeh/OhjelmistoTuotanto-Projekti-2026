@@ -8,12 +8,18 @@ Asenna riippuvuudet kerran komennolla `npm install` ja käynnistä kehityspalvel
 
 ## Pelaaminen
 
-1. Valitse aloitusvalikosta **Kiemurteleva rata** tai **Pitkä rata** ja paina **Aloita peli**.
-2. Sijoita torni vapaaseen ruutuun radan ulkopuolelle. Perustorni maksaa 50 kolikkoa. Kaukotorni (60) ampuu pidemmälle mutta tekee vähemmän vahinkoa. Lähitorni (100) yltää vain lähelle, mutta tekee enemmän vahinkoa. **Ansa** maksaa 75 kolikkoa ja käy vain radalle. Se nappaa yhden kohdalleen tulevan vihollisen ja latautuu viisi sekuntia.
-3. Paina **Aloita aalto**. Tornit ampuvat automaattisesti kantamalleen tulevia vihollisia.
-4. Torjutusta kiitäjästä saa 8, vakoojasta 12 ja panssaroidusta vihollisesta 16 kolikkoa. Maaliin päässeestä vihollisesta ei saa kolikoita.
-5. Ensimmäisen aallon läpäisystä saa 20 kolikkoa. Palkkio kasvaa 5 kolikolla joka aallolla, ja aallosta ilman läpipääsyjä saa 10 lisäkolikkoa.
+1. Valitse aloitusvalikosta **Kiemurteleva rata**, **Pitkä rata**, **Oikopolku** tai **Siksakrata** ja paina **Aloita peli**.
+2. Sijoita **Perustorni** (50 kolikkoa), **Kaukotorni** (60) tai **Lähitorni** (100) vapaaseen ruutuun radan ulkopuolelle. Kaukotorni voi vaihtaa ammuksen kohdetta lennosta kerran, jos alkuperäinen kohde poistuu. Lähitorni tekee enemmän vahinkoa lyhyellä kantamalla. **Ansa** maksaa 75 kolikkoa ja käy vain radalle.
+3. Paina **Aloita aalto**. Etenemispalkki näyttää, montako vihollista on torjuttu tai päässyt maaliin. Seuraavan aallon voi aloittaa, kun kaikki ovat poistuneet kentältä.
+4. Vihollisesta saatava palkkio riippuu sen tyypistä. Maaliin päässeestä vihollisesta ei saa kolikoita. **Viholliset**-valikosta näet kaikkien tyyppien perusarvot ja kyvyt. Parantuja tulee mukaan aallossa 2 ja Jakautuja aallossa 4.
+5. Ensimmäisen aallon läpäisystä saa 15 kolikkoa. Palkkio kasvaa 2 kolikolla joka aallolla enintään 25 kolikkoon. Aallosta ilman läpipääsyjä saa 10 lisäkolikkoa.
 6. Jos 10 vihollista pääsee maaliin, peli päättyy. **Aloita alusta** nollaa pelin. **Vaihda karttaa** vie takaisin karttavalintaan.
+
+Joka viidennen aallon viimeinen vihollinen on **Bossi**. Sen peruskestävyys on 30 ja ansa tekee sille 4 vahinkoa. Bossi vapauttaa tuhoutuessaan kuusi vihollista, jotka jatkavat samasta kohdasta rataa.
+
+Klikkaa kentälle rakennettua tornia tai ansaa nähdäksesi sen parannukset ja myyntihyvityksen. Myynnistä saa puolet alkuperäisestä ostohinnasta alaspäin pyöristettynä. Ampuvien tornien kantamaa, vahinkoa ja laukaisunopeutta voi parantaa kaksi kertaa, ja tornille voi valita joko läpäisyn tai myrkyn. Ansan parannukset lyhentävät latausaikaa.
+
+Taustamusiikki alkaa, kun painat **Aloita peli**. Sivupaneelista voi mykistää musiikin tai vaihtaa kappaleen. Kappaleet vuorottelevat automaattisesti. Ne on muunnettu käyttäjän toimittamista tiedostoista `07_hotelcalifornia.mid` ja `17_Foggy_Mountain_Breakdown.mid` Ogg-muotoon.
 
 ## Projektin rakenne
 

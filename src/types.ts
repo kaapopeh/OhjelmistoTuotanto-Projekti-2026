@@ -4,13 +4,19 @@ export interface Point {
 }
 
 export type TowerKind = 'basic' | 'long' | 'short' | 'trap';
+export type TowerSpecial = 'pierce' | 'poison';
 
 export interface Tower extends Point {
   kind: TowerKind;
   cooldown: number;
+  rangeLevel: number;
+  damageLevel: number;
+  rechargeLevel: number;
+  fireRateLevel: number;
+  special?: TowerSpecial;
 }
 
-export type EnemyKind = 'runner' | 'agent' | 'armored';
+export type EnemyKind = 'runner' | 'agent' | 'armored' | 'regenerator' | 'splitter' | 'fragment' | 'boss';
 
 export interface Enemy extends Point {
   kind: EnemyKind;
@@ -21,6 +27,7 @@ export interface Enemy extends Point {
   maxHp: number;
   speed: number;
   reward: number;
+  poisonRemaining?: number;
   dead?: boolean;
 }
 
@@ -29,5 +36,8 @@ export interface Projectile extends Point {
   damage: number;
   speed: number;
   color: string;
+  canRetarget: boolean;
+  special?: TowerSpecial;
+  through?: { direction: Point; remaining: number };
   hit?: boolean;
 }

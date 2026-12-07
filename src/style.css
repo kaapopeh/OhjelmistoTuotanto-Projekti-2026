@@ -42,20 +42,27 @@ canvas { display:block; width:100%; height:auto; cursor:crosshair; }
 .message { position:absolute; left:50%; bottom:14px; transform:translateX(-50%); padding:8px 14px; border-radius:8px; color:#eef6ef; background:#101820d9; font-size:13px; white-space:nowrap; pointer-events:none; }
 .panel { background:#192529; border:1px solid #304347; border-radius:14px; padding:21px; display:flex; flex-direction:column; }
 h2 { font:600 20px 'Space Grotesk',sans-serif; margin-bottom:18px; }
-.tower-list { display:flex; flex-direction:column; gap:8px; }
 .tower-button { width:100%; display:flex; align-items:center; text-align:left; gap:11px; color:#f4f5ee; background:#223438; border:1px solid #45605c; border-radius:10px; padding:11px; cursor:pointer; }
 .tower-button.selected { border-color:#8bd2ab; box-shadow:0 0 0 2px #8bd2ab30; }
-.tower-button + .tower-button { margin-top:8px; }
+.tower-list { display:grid; grid-column:1/-1; gap:8px; }
 .tower-icon { display:grid; place-items:center; flex:none; width:38px; height:38px; border-radius:9px; background:#31534a; color:#a2e5bd; font-size:22px; }
-.tower-icon.long { background:#1e3d5c; color:#8ec5ff; }
-.tower-icon.short { background:#5a3b24; color:#ffb067; }
-.tower-button > span:last-child { min-width:0; }
 .tower-button strong,.tower-button small { display:block; }
-.tower-icon.trap-icon { background:#463b28; color:#ffd166; }
 .tower-button strong { font-size:13px; }
 .tower-button small { color:#a8b9b2; font-size:11px; margin-top:4px; }
 .key { margin-left:auto; color:#91b7a3; font-size:9px; font-weight:700; letter-spacing:.08em; }
 .hint { color:#aab9b4; font-size:12px; line-height:1.55; min-height:54px; margin:12px 2px 17px; }
+.tower-details { grid-column:1/-1; margin-bottom:12px; padding:12px; border:1px solid #405653; border-radius:10px; }
+.tower-details h3 { margin:0 0 8px; font-size:15px; }
+.tower-details button { width:100%; }
+.tower-details p { color:#d1ddd5; font-size:12px; line-height:1.45; margin:8px 0; }
+.tower-details button:disabled { opacity:.55; cursor:not-allowed; }
+.tower-details button:last-child { border-color:#a57965; }
+.wave-status { grid-column:1/-1; margin-top:12px; color:#d1ddd5; font-size:12px; }
+.wave-status progress { display:block; width:100%; margin-top:5px; accent-color:#8bd2ab; }
+.music-controls { display:grid; grid-column:1/-1; gap:7px; margin-top:12px; }
+.music-controls p { color:#d1ddd5; font-size:12px; margin:0; }
+.music-controls button { margin:0; }
+.music-controls button[aria-pressed="true"] { border-color:#8bd2ab; }
 button.primary,button.secondary { border-radius:9px; padding:12px; font:600 13px 'DM Sans',sans-serif; cursor:pointer; }
 button.primary { color:#102219; background:#8bd2ab; border:0; }
 button.primary:hover { background:#a2e5bd; }
@@ -64,15 +71,14 @@ button.secondary { color:#d2ded7; background:transparent; border:1px solid #4056
 .rules { margin-top:25px; border-top:1px solid #304347; padding-top:19px; }
 .rules h3 { color:#a2e5bd; font-size:13px; margin-bottom:8px; }
 .rules p { color:#aab9b4; font-size:11px; line-height:1.6; margin-bottom:9px; }
-.enemy-types { margin-top:15px; }
-.enemy-types h3 { color:#a2e5bd; font-size:13px; margin-bottom:8px; }
-.enemy-types p { display:flex; align-items:center; gap:6px; color:#aab9b4; font-size:11px; line-height:1.5; margin:5px 0; }
-.enemy-types strong { color:#f4f5ee; }
-.enemy-mark { display:inline-grid; place-items:center; width:17px; flex:none; font-size:13px; }
-.runner-mark { color:#ffd166; }
-.agent-mark { color:#e47768; }
-.armored-mark { color:#aab7ff; }
+.enemy-types { margin-top:15px; padding:10px 12px; border:1px solid #405653; border-radius:9px; }
+.enemy-types summary { color:#a2e5bd; font-size:13px; font-weight:700; cursor:pointer; }
+.enemy-types p,.enemy-types span { color:#c2d0cb; font-size:12px; line-height:1.5; }
+.enemy-types p { margin:8px 0; }
+.enemy-types ul { display:grid; gap:8px; padding:0; margin:0; list-style:none; }
+.enemy-types li { display:grid; gap:2px; padding-top:8px; border-top:1px solid #405653; }
 .credit { color:#718780; font-size:10px; margin:auto 0 0; padding-top:18px; }
-@media (max-width:850px) { .game-shell{padding:22px 14px}.layout{grid-template-columns:1fr}.panel{display:grid;grid-template-columns:1fr 1fr;gap:10px}.panel h2,.tower-list,.rules,.enemy-types,.credit{grid-column:1/-1}.hint{min-height:0;margin:0;align-self:center}.primary,.secondary{margin:0!important} }
+@media (max-width:850px) { .game-shell{padding:22px 14px}.layout{grid-template-columns:1fr}.panel{display:grid;grid-template-columns:1fr 1fr;gap:10px}.panel h2,.rules,.enemy-types,.credit{grid-column:1/-1}.hint{min-height:0;margin:0;align-self:center}.primary,.secondary{margin:0!important} }
 @media (max-width:560px) { .menu-screen{margin:2vh auto;padding:22px 16px}.map-options{grid-template-columns:1fr}.map-preview{height:110px}.topbar{align-items:start;flex-direction:column}.header-actions{width:100%;align-items:stretch;flex-direction:column}.stats{width:100%;justify-content:space-between;gap:5px}.stats span{padding:8px 9px;font-size:12px}.panel{display:flex}.message{font-size:11px;max-width:95%;white-space:normal;text-align:center;width:max-content}.hint{min-height:0} }
-@media (min-width:561px) and (max-width:850px) { .tower-button + .tower-button { margin-top:0; } }
+@media (min-width:561px) and (max-width:850px) { .tower-list { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+@media (max-width:850px) { .tower-details button + button { margin-top:6px!important; } }
