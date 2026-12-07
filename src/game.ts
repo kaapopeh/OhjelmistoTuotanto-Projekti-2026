@@ -1,4 +1,5 @@
 import type { Enemy, EnemyKind, Point, Projectile, Tower, TowerKind, TowerSpecial } from './types';
+import { startMusic, stopMusic } from './music';
 
 const CELL_SIZE = 50;
 const TOWER_COST = 50;
@@ -152,17 +153,7 @@ const ui = {
   waveButton: getElement<HTMLButtonElement>('#wave-button'),
   selectionHelp: getElement<HTMLElement>('#selection-help'),
   resetButton: getElement<HTMLButtonElement>('#reset-button'),
-  music: getElement<HTMLAudioElement>('#background-music'),
-  musicToggle: getElement<HTMLButtonElement>('#music-toggle'),
 };
-
-ui.music.volume = 0.25;
-
-function playBackgroundMusic(): void {
-  void ui.music.play().catch(() => {
-    // Audio errors should not prevent the game from starting.
-  });
-}
 
 function toPathPixels(mapPath: Point[]): Point[] {
   // Place each waypoint at the centre of its tile.
@@ -250,14 +241,13 @@ function startSelectedMap(): void {
   ui.menu.hidden = true;
   ui.gameScreen.hidden = false;
   isGameActive = true;
-  if (!ui.music.muted) playBackgroundMusic();
+  startMusic();
   setMessage(`${currentMap.name} valittu. Rakenna puolustuksesi ja aloita aalto.`);
   draw();
 }
 
 function returnToMapMenu(): void {
-  ui.music.pause();
-  ui.music.currentTime = 0;
+  stopMusic();
   inspectTower(null);
   isGameActive = false;
   isWaveRunning = false;
@@ -848,11 +838,6 @@ ui.playButton.addEventListener('click', startSelectedMap);
 ui.menuButton.addEventListener('click', returnToMapMenu);
 ui.waveButton.addEventListener('click', startWave);
 ui.resetButton.addEventListener('click', resetCurrentGame);
-ui.musicToggle.addEventListener('click', () => {
-  ui.music.muted = !ui.music.muted;
-  ui.musicToggle.setAttribute('aria-pressed', String(ui.music.muted));
-  if (!ui.music.muted && isGameActive) playBackgroundMusic();
-});
 
 const enemyGuide = getElement<HTMLUListElement>('#enemy-guide');
 for (const profile of Object.values(ENEMY_PROFILES)) {
