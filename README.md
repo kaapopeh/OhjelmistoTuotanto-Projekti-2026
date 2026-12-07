@@ -1,4 +1,4 @@
-# Mini Tower Defence
+# Tower Defence
 
 Ohjelmistotuotannon kurssiprojektin aloituspohja. Peli käyttää TypeScriptiä, HTML:ää ja CSS:ää. Vite tarjoaa paikallisen kehityspalvelimen ja tuotantokoontiversion.
 
@@ -8,10 +8,12 @@ Asenna riippuvuudet kerran komennolla `npm install` ja käynnistä kehityspalvel
 
 ## Pelaaminen
 
-1. Valitse torni ja klikkaa kentästä ruutua polun vierestä. Perustorni maksaa 50 kolikkoa. Kaukotorni (60) ampuu pidemmälle mutta tekee vähemmän vahinkoa. Lähitorni (100) yltää vain lähelle, mutta tekee enemmän vahinkoa.
-2. Paina **Aloita aalto**. Tornit ampuvat automaattisesti kantamalleen tulevia vihollisia.
-3. Vihollisen tuhoamisesta saa 12 kolikkoa ja aallon torjumisesta 20 bonuskolikkoa.
-4. Jos 10 vihollista pääsee maaliin, peli päättyy. **Aloita alusta** nollaa pelin.
+1. Valitse aloitusvalikosta **Kiemurteleva rata** tai **Pitkä rata** ja paina **Aloita peli**.
+2. Sijoita torni vapaaseen ruutuun radan ulkopuolelle. Perustorni maksaa 50 kolikkoa. Kaukotorni (60) ampuu pidemmälle mutta tekee vähemmän vahinkoa. Lähitorni (100) yltää vain lähelle, mutta tekee enemmän vahinkoa. **Ansa** maksaa 75 kolikkoa ja käy vain radalle. Se nappaa yhden kohdalleen tulevan vihollisen ja latautuu viisi sekuntia.
+3. Paina **Aloita aalto**. Tornit ampuvat automaattisesti kantamalleen tulevia vihollisia.
+4. Torjutusta kiitäjästä saa 8, vakoojasta 12 ja panssaroidusta vihollisesta 16 kolikkoa. Maaliin päässeestä vihollisesta ei saa kolikoita.
+5. Ensimmäisen aallon läpäisystä saa 20 kolikkoa. Palkkio kasvaa 5 kolikolla joka aallolla, ja aallosta ilman läpipääsyjä saa 10 lisäkolikkoa.
+6. Jos 10 vihollista pääsee maaliin, peli päättyy. **Aloita alusta** nollaa pelin. **Vaihda karttaa** vie takaisin karttavalintaan.
 
 ## Projektin rakenne
 
@@ -21,7 +23,6 @@ Asenna riippuvuudet kerran komennolla `npm install` ja käynnistä kehityspalvel
 - `src/types.ts` – tornien, vihollisten ja ammusten TypeScript-tyypit
 - `src/style.css` – ulkoasu ja responsiivisuus
 - `package.json` – kehityskomennot ja riippuvuudet
-- `TASKS.md` – projektin alustava tehtävälista
 
 ## Kehitysohjeet
 

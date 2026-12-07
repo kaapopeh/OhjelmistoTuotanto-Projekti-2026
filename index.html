@@ -4,41 +4,93 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#101820" />
-    <title>Mini Tower Defence</title>
+    <title>Tower Defence</title>
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
     <main class="game-shell">
-      <header class="topbar">
-        <div>
-          <p class="eyebrow">OHJELMISTOTUOTANNON PROJEKTI</p>
-          <h1>Mini Tower Defence</h1>
-        </div>
-        <div class="stats" aria-live="polite">
-          <span>❤️ <b id="lives">10</b></span>
-          <span>🪙 <b id="gold">100</b></span>
-          <span>🌊 Aalto <b id="wave">0</b></span>
-        </div>
-      </header>
+      <section id="map-menu" class="menu-screen" aria-labelledby="menu-title">
+        <p class="eyebrow">OHJELMISTOTUOTANNON PROJEKTI</p>
+        <h1 id="menu-title">Tower Defence</h1>
+        <p class="menu-intro">Valitse puolustettava kartta ja valmistaudu vihollisaaltoihin.</p>
 
-      <section class="layout">
-        <div class="board-wrap">
-          <canvas id="game" width="800" height="500" aria-label="Tower defence -pelikenttä"></canvas>
-          <div id="message" class="message" role="status">Rakenna puolustuksesi ja aloita aalto.</div>
+        <h2>Valitse kartta</h2>
+        <div class="map-options" role="group" aria-label="Karttavalinnat">
+          <button class="map-card" type="button" data-map="detour" aria-pressed="false">
+            <svg class="map-preview" viewBox="0 0 160 100" role="img" aria-label="Kiemurtelevan radan reitti">
+              <path class="preview-track" d="M5 45 H35 V15 H75 V75 H115 V35 H155" />
+              <path class="preview-center" d="M5 45 H35 V15 H75 V75 H115 V35 H155" />
+              <circle class="preview-start" cx="5" cy="45" r="4" />
+              <circle class="preview-end" cx="155" cy="35" r="5" />
+            </svg>
+            <span class="map-copy">
+              <strong>Kiemurteleva rata</strong>
+              <small>Normaali</small>
+            </span>
+            <span class="map-check" aria-hidden="true">✓</span>
+          </button>
+
+          <button class="map-card" type="button" data-map="server-hall" aria-pressed="false">
+            <svg class="map-preview" viewBox="0 0 160 100" role="img" aria-label="Pitkän radan reitti">
+              <path class="preview-track" d="M5 15 H25 V85 H55 V25 H95 V85 H135 V15 H155" />
+              <path class="preview-center" d="M5 15 H25 V85 H55 V25 H95 V85 H135 V15 H155" />
+              <circle class="preview-start" cx="5" cy="15" r="4" />
+              <circle class="preview-end" cx="155" cy="15" r="5" />
+            </svg>
+            <span class="map-copy">
+              <strong>Pitkä rata</strong>
+              <small>Helppo</small>
+            </span>
+            <span class="map-check" aria-hidden="true">✓</span>
+          </button>
         </div>
-        <aside class="panel">
-          <h2>Puolustus</h2>
-          <div id="tower-list" class="tower-list" role="group" aria-label="Tornit"></div>
-          <p id="selection-help" class="hint">Valitse torni ja klikkaa tyhjää ruutua polun vierestä.</p>
-          <button id="wave-button" class="primary" type="button">Aloita aalto</button>
-          <button id="reset-button" class="secondary" type="button">Aloita alusta</button>
-          <div class="rules">
-            <h3>Pelin tavoite</h3>
-            <p>Estä vihollisia pääsemästä reitin loppuun. Jokainen läpi päässyt vähentää elämiä yhdellä.</p>
-            <p>Vihollisen tuhoamisesta saat kolikoita. Rakenna torneja reitin viereen.</p>
+        <p id="map-help" class="menu-hint" aria-live="polite">Valitse kartta nähdäksesi sen tiedot.</p>
+        <button id="play-button" class="primary play-button" type="button" disabled>Aloita peli</button>
+      </section>
+
+      <section id="game-screen" class="game-screen" hidden>
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">OHJELMISTOTUOTANNON PROJEKTI</p>
+            <h1>Tower Defence</h1>
+            <p id="active-map-name" class="active-map-name"></p>
           </div>
-          <p class="credit">Prototyyppi · HTML, CSS ja JavaScript</p>
-        </aside>
+          <div class="header-actions">
+            <div class="stats" aria-live="polite">
+              <span>❤️ <b id="lives">10</b></span>
+              <span>🪙 <b id="gold">100</b></span>
+              <span>🌊 Aalto <b id="wave">0</b></span>
+            </div>
+            <button id="menu-button" class="secondary menu-button" type="button">Vaihda karttaa</button>
+          </div>
+        </header>
+
+        <div class="layout">
+          <div class="board-wrap">
+            <canvas id="game" width="800" height="500" aria-label="Tower defence -pelikenttä"></canvas>
+            <div id="message" class="message" role="status">Rakenna puolustuksesi ja aloita aalto.</div>
+          </div>
+          <aside class="panel">
+            <h2>Puolustus</h2>
+            <div id="tower-list" class="tower-list" role="group" aria-label="Tornit"></div>
+            <p id="selection-help" class="hint">Valitse torni tai radalle asetettava ansa.</p>
+            <button id="wave-button" class="primary" type="button">Aloita aalto</button>
+            <button id="reset-button" class="secondary" type="button">Aloita alusta</button>
+            <div class="rules">
+              <h3>Pelin tavoite</h3>
+              <p>Estä vihollisia pääsemästä reitin loppuun. Jokainen läpi päässyt vähentää elämiä yhdellä.</p>
+              <p>Saat kolikoita torjutuista vihollisista ja läpäistyistä aalloista. Jos yksikään vihollinen ei pääse läpi, saat 10 lisäkolikkoa.</p>
+              <p>Ansa nappaa yhden kohdalleen tulevan vihollisen ja latautuu 5 sekuntia.</p>
+            </div>
+            <div class="enemy-types" aria-label="Vihollistyypit">
+              <h3>Vihollistyypit</h3>
+              <p><span class="enemy-mark runner-mark">◆</span><strong>Kiitäjä</strong> – nopea · 8 kolikkoa</p>
+              <p><span class="enemy-mark agent-mark">●</span><strong>Vakooja</strong> – tavallinen · 12 kolikkoa</p>
+              <p><span class="enemy-mark armored-mark">■</span><strong>Panssaroitu</strong> – kestävä · 16 kolikkoa</p>
+            </div>
+            <p class="credit">Prototyyppi · HTML, CSS ja TypeScript</p>
+          </aside>
+        </div>
       </section>
     </main>
     <script type="module" src="/src/main.ts"></script>

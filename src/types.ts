@@ -3,19 +3,24 @@ export interface Point {
   y: number;
 }
 
-export type TowerKind = 'basic' | 'long' | 'short';
+export type TowerKind = 'basic' | 'long' | 'short' | 'trap';
 
 export interface Tower extends Point {
   kind: TowerKind;
   cooldown: number;
 }
 
+export type EnemyKind = 'runner' | 'agent' | 'armored';
+
 export interface Enemy extends Point {
+  kind: EnemyKind;
   segment: number;
   progress: number;
+  pathProgress: number;
   hp: number;
   maxHp: number;
   speed: number;
+  reward: number;
   dead?: boolean;
 }
 
