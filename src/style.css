@@ -55,6 +55,9 @@ h2 { font:600 20px 'Space Grotesk',sans-serif; margin-bottom:18px; }
 .tower-details { grid-column:1/-1; margin-bottom:12px; padding:12px; border:1px solid #405653; border-radius:10px; }
 .tower-details h3 { margin:0 0 8px; font-size:15px; }
 .tower-details button { width:100%; }
+.tower-details p { color:#d1ddd5; font-size:12px; line-height:1.45; margin:8px 0; }
+.tower-details button:disabled { opacity:.55; cursor:not-allowed; }
+.tower-details button:last-child { border-color:#a57965; }
 button.primary,button.secondary { border-radius:9px; padding:12px; font:600 13px 'DM Sans',sans-serif; cursor:pointer; }
 button.primary { color:#102219; background:#8bd2ab; border:0; }
 button.primary:hover { background:#a2e5bd; }
@@ -75,3 +78,4 @@ button.secondary { color:#d2ded7; background:transparent; border:1px solid #4056
 @media (max-width:850px) { .game-shell{padding:22px 14px}.layout{grid-template-columns:1fr}.panel{display:grid;grid-template-columns:1fr 1fr;gap:10px}.panel h2,.rules,.enemy-types,.credit{grid-column:1/-1}.hint{min-height:0;margin:0;align-self:center}.primary,.secondary{margin:0!important} }
 @media (max-width:560px) { .menu-screen{margin:2vh auto;padding:22px 16px}.map-options{grid-template-columns:1fr}.map-preview{height:110px}.topbar{align-items:start;flex-direction:column}.header-actions{width:100%;align-items:stretch;flex-direction:column}.stats{width:100%;justify-content:space-between;gap:5px}.stats span{padding:8px 9px;font-size:12px}.panel{display:flex}.message{font-size:11px;max-width:95%;white-space:normal;text-align:center;width:max-content}.hint{min-height:0} }
 @media (min-width:561px) and (max-width:850px) { .tower-button + .tower-button { margin-top:0; } }
+@media (max-width:850px) { .tower-details button + button { margin-top:6px!important; } }

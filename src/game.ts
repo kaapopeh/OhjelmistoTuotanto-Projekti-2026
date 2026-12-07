@@ -1,4 +1,4 @@
-import type { Enemy, EnemyKind, Point, Projectile, Tower, TowerKind } from './types';
+import type { Enemy, EnemyKind, Point, Projectile, Tower, TowerKind, TowerSpecial } from './types';
 
 const CELL_SIZE = 50;
 const TOWER_COST = 50;
@@ -6,6 +6,23 @@ const TOWER_RANGE = 145;
 const TRAP_COST = 75;
 const TRAP_RANGE = 17;
 const TRAP_RECHARGE = 5;
+const RANGE_STEP = 25;
+const RECHARGE_STEP = 1;
+const POISON_DURATION = 3;
+const PIERCE_DISTANCE = 70;
+const HIT_RADIUS = 7;
+const STAT_UPGRADES = {
+  rangeLevel: { name: 'Kantama', effect: '+25', costs: [40, 65] },
+  damageLevel: { name: 'Vahinko', effect: '+1', costs: [55, 85] },
+  rechargeLevel: { name: 'Latausaika', effect: '−1 s', costs: [45, 70] },
+};
+const SPECIAL_UPGRADES = {
+  pierce: { name: 'Läpäisy', effect: 'osuu myös yhteen takana olevaan viholliseen', cost: 90 },
+  poison: { name: 'Myrkky', effect: '1 vahinko/s, 3 s', cost: 75 },
+};
+const statKeys = ['rangeLevel', 'damageLevel', 'rechargeLevel'] as const;
+const specialKeys = ['pierce', 'poison'] as const satisfies readonly TowerSpecial[];
+type TowerStat = typeof statKeys[number];
 const PLACEMENT_HELP = 'Valitse rakennettava puolustus tai paina kentällä olevaa tornia tai ansaa.';
 const FIRST_WAVE_REWARD = 20;
 const WAVE_REWARD_STEP = 5;
@@ -86,6 +103,17 @@ const ui = {
   trapButton: getElement<HTMLButtonElement>('#trap-button'),
   towerDetails: getElement<HTMLElement>('#tower-details'),
   towerDetailsTitle: getElement<HTMLElement>('#tower-details-title'),
+  towerStats: getElement<HTMLElement>('#tower-stats'),
+  towerSpecialHelp: getElement<HTMLElement>('#tower-special-help'),
+  statButtons: {
+    rangeLevel: getElement<HTMLButtonElement>('#upgrade-range'),
+    damageLevel: getElement<HTMLButtonElement>('#upgrade-damage'),
+    rechargeLevel: getElement<HTMLButtonElement>('#upgrade-recharge'),
+  },
+  specialButtons: {
+    pierce: getElement<HTMLButtonElement>('#upgrade-pierce'),
+    poison: getElement<HTMLButtonElement>('#upgrade-poison'),
+  },
   sellTower: getElement<HTMLButtonElement>('#sell-tower'),
   waveButton: getElement<HTMLButtonElement>('#wave-button'),
   selectionHelp: getElement<HTMLElement>('#selection-help'),
@@ -124,6 +152,7 @@ function updateUi(): void {
   ui.waveButton.textContent = isGameOver
     ? 'Peli päättyi'
     : isWaveRunning ? 'Aalto käynnissä…' : 'Aloita aalto';
+  if (inspectedTower) updateTowerActions(inspectedTower);
 }
 
 function chooseMap(mapId: string): void {
@@ -226,7 +255,9 @@ function draw(): void {
   drawPath();
   if (inspectedTower) {
     context.beginPath();
-    context.arc(inspectedTower.x, inspectedTower.y, 22, 0, Math.PI * 2);
+    context.arc(inspectedTower.x, inspectedTower.y, towerRange(inspectedTower), 0, Math.PI * 2);
+    context.fillStyle = '#fff0bd16';
+    context.fill();
     context.strokeStyle = '#fff0bd';
     context.lineWidth = 2;
     context.stroke();
@@ -239,7 +270,8 @@ function draw(): void {
       context.lineWidth = 2;
       context.strokeRect(tower.x - 13, tower.y - 13, 26, 26);
       context.fillStyle = context.strokeStyle;
-      context.fillRect(tower.x - 9, tower.y + 6, 18 * (1 - Math.max(0, tower.cooldown) / TRAP_RECHARGE), 3);
+      const charge = 1 - Math.min(1, Math.max(0, tower.cooldown) / trapRecharge(tower));
+      context.fillRect(tower.x - 9, tower.y + 6, 18 * charge, 3);
       continue;
     }
     context.beginPath();
@@ -258,7 +290,7 @@ function draw(): void {
   for (const projectile of projectiles) {
     context.beginPath();
     context.arc(projectile.x, projectile.y, 5, 0, Math.PI * 2);
-    context.fillStyle = '#ffe08a';
+    context.fillStyle = projectile.special === 'poison' ? '#b7ea7a' : '#ffe08a';
     context.fill();
   }
   for (const enemy of enemies) {
@@ -394,7 +426,7 @@ function updateTowers(deltaTime: number): void {
   for (const tower of towers) {
     tower.cooldown -= deltaTime;
     if (tower.cooldown > 0) continue;
-    const range = tower.kind === 'trap' ? TRAP_RANGE : TOWER_RANGE;
+    const range = towerRange(tower);
     // Target the enemy furthest along the route within range.
     const target = enemies.reduce<Enemy | null>((furthestAlong, enemy) => {
       if (enemy.hp <= 0 || enemy.segment >= pathInPixels.length) return furthestAlong;
@@ -406,16 +438,20 @@ function updateTowers(deltaTime: number): void {
     if (tower.kind === 'trap') {
       // The trap catches one enemy immediately, then recharges.
       target.hp = 0;
-      tower.cooldown = TRAP_RECHARGE;
+      tower.cooldown = trapRecharge(tower);
       continue;
     }
-    projectiles.push({ x: tower.x, y: tower.y, target, damage: 1, speed: 260 });
+    projectiles.push({ x: tower.x, y: tower.y, target, damage: 1 + tower.damageLevel, speed: 260, special: tower.special });
     tower.cooldown = 0.65;
   }
 }
 
 function updateProjectiles(deltaTime: number): void {
   for (const projectile of projectiles) {
+    if (projectile.through) {
+      advancePiercingShot(projectile, projectile.through, deltaTime);
+      continue;
+    }
     if (projectile.target.hp <= 0 || projectile.target.segment >= pathInPixels.length) {
       projectile.hit = true;
       continue;
@@ -424,15 +460,50 @@ function updateProjectiles(deltaTime: number): void {
     const dy = projectile.target.y - projectile.y;
     const distance = Math.hypot(dx, dy);
     const step = projectile.speed * deltaTime;
-    if (distance < step + 7) {
+    if (distance < step + HIT_RADIUS) {
       projectile.target.hp -= projectile.damage;
-      projectile.hit = true;
+      if (projectile.special === 'poison') projectile.target.poisonRemaining = POISON_DURATION;
+      if (projectile.special === 'pierce' && distance > 0) {
+        projectile.x = projectile.target.x;
+        projectile.y = projectile.target.y;
+        projectile.through = { direction: { x: dx / distance, y: dy / distance }, remaining: PIERCE_DISTANCE };
+      } else {
+        projectile.hit = true;
+      }
     } else {
       projectile.x += (dx / distance) * step;
       projectile.y += (dy / distance) * step;
     }
   }
   projectiles = projectiles.filter((projectile) => !projectile.hit);
+}
+
+function advancePiercingShot(projectile: Projectile, through: NonNullable<Projectile['through']>, deltaTime: number): void {
+  const { direction } = through;
+  const step = Math.min(through.remaining, projectile.speed * deltaTime);
+  let nextTarget: Enemy | undefined;
+  let nearest = Infinity;
+  // After the first hit, continue straight and stop at the next enemy in the shot's path.
+  for (const enemy of enemies) {
+    if (enemy === projectile.target || enemy.hp <= 0 || enemy.segment >= pathInPixels.length) continue;
+    const dx = enemy.x - projectile.x;
+    const dy = enemy.y - projectile.y;
+    const forward = dx * direction.x + dy * direction.y;
+    if (forward < 0 || forward >= nearest) continue;
+    const closest = Math.min(forward, step);
+    if (Math.hypot(dx - closest * direction.x, dy - closest * direction.y) > HIT_RADIUS) continue;
+    nearest = forward;
+    nextTarget = enemy;
+  }
+  if (nextTarget) {
+    nextTarget.hp -= projectile.damage;
+    projectile.hit = true;
+    return;
+  }
+  projectile.x += direction.x * step;
+  projectile.y += direction.y * step;
+  through.remaining -= step;
+  projectile.hit = through.remaining <= 0;
 }
 
 function resolveEnemies(): void {
@@ -462,7 +533,15 @@ function update(deltaTime: number): void {
       enemiesToSpawn -= 1;
       spawnTimer = 0.8;
     }
-    for (const enemy of enemies) moveEnemy(enemy, deltaTime);
+    for (const enemy of enemies) {
+      if (enemy.poisonRemaining) {
+        // Poison deals one damage per second. New hits refresh its duration.
+        const poisonTime = Math.min(deltaTime, enemy.poisonRemaining);
+        enemy.hp -= poisonTime;
+        enemy.poisonRemaining -= poisonTime;
+      }
+      if (enemy.hp > 0) moveEnemy(enemy, deltaTime);
+    }
     updateTowers(deltaTime);
     updateProjectiles(deltaTime);
     resolveEnemies();
@@ -505,6 +584,29 @@ function towerCost(kind: TowerKind): number {
   return kind === 'trap' ? TRAP_COST : TOWER_COST;
 }
 
+function towerRange(tower: Tower): number {
+  return tower.kind === 'trap' ? TRAP_RANGE : TOWER_RANGE + tower.rangeLevel * RANGE_STEP;
+}
+
+function trapRecharge(tower: Tower): number {
+  return TRAP_RECHARGE - tower.rechargeLevel * RECHARGE_STEP;
+}
+
+function canUpgradeStat(tower: Tower, stat: TowerStat): boolean {
+  return tower.kind === 'trap' ? stat === 'rechargeLevel' : stat !== 'rechargeLevel';
+}
+
+function updateTowerActions(tower: Tower): void {
+  ui.sellTower.disabled = isGameOver;
+  for (const stat of statKeys) {
+    const cost = STAT_UPGRADES[stat].costs[tower[stat]];
+    ui.statButtons[stat].disabled = isGameOver || cost === undefined || gold < cost;
+  }
+  for (const special of specialKeys) {
+    ui.specialButtons[special].disabled = isGameOver || Boolean(tower.special) || gold < SPECIAL_UPGRADES[special].cost;
+  }
+}
+
 function saleRefund(tower: Tower): number {
   return Math.floor(towerCost(tower.kind) / 2);
 }
@@ -516,6 +618,56 @@ function inspectTower(tower: Tower | null): void {
   selectTower(null);
   ui.towerDetailsTitle.textContent = tower.kind === 'trap' ? 'Ansa' : 'Perustorni';
   ui.sellTower.textContent = `Myy · +${saleRefund(tower)} kolikkoa`;
+  ui.towerStats.textContent = tower.kind === 'trap'
+    ? `Latausaika ${trapRecharge(tower)} s`
+    : `Kantama ${towerRange(tower)} · Vahinko ${1 + tower.damageLevel}`;
+  for (const stat of statKeys) {
+    const button = ui.statButtons[stat];
+    const upgrade = STAT_UPGRADES[stat];
+    const level = tower[stat];
+    const cost = upgrade.costs[level];
+    button.hidden = !canUpgradeStat(tower, stat);
+    button.textContent = cost === undefined
+      ? `${upgrade.name} · Taso ${level}/${upgrade.costs.length} (maksimi)`
+      : `${upgrade.name} · Taso ${level}/${upgrade.costs.length} · ${upgrade.effect} · ${cost} kolikkoa`;
+  }
+  ui.towerSpecialHelp.hidden = tower.kind === 'trap';
+  for (const special of specialKeys) {
+    const button = ui.specialButtons[special];
+    const upgrade = SPECIAL_UPGRADES[special];
+    button.hidden = tower.kind === 'trap';
+    const status = tower.special === special ? 'Valittu' : tower.special ? 'Lukittu' : `${upgrade.cost} kolikkoa`;
+    button.textContent = `${upgrade.name} · ${upgrade.effect} · ${status}`;
+  }
+  updateTowerActions(tower);
+}
+
+for (const stat of statKeys) {
+  ui.statButtons[stat].addEventListener('click', () => {
+    const tower = inspectedTower;
+    if (!tower || isGameOver || !canUpgradeStat(tower, stat)) return;
+    const upgrade = STAT_UPGRADES[stat];
+    const cost = upgrade.costs[tower[stat]];
+    if (cost === undefined || gold < cost) return;
+    gold -= cost;
+    tower[stat] += 1;
+    inspectTower(tower);
+    setMessage(`${upgrade.name} parannettu tasolle ${tower[stat]}.`);
+    updateUi();
+  });
+}
+
+for (const special of specialKeys) {
+  ui.specialButtons[special].addEventListener('click', () => {
+    const tower = inspectedTower;
+    const upgrade = SPECIAL_UPGRADES[special];
+    if (!tower || tower.kind !== 'basic' || tower.special || isGameOver || gold < upgrade.cost) return;
+    gold -= upgrade.cost;
+    tower.special = special;
+    inspectTower(tower);
+    setMessage(`${upgrade.name} avattu.`);
+    updateUi();
+  });
 }
 
 ui.sellTower.addEventListener('click', () => {
@@ -569,7 +721,7 @@ canvas.addEventListener('click', (event) => {
     return;
   }
   gold -= cost;
-  towers.push({ ...center, kind: selectedTower, cooldown: 0 });
+  towers.push({ ...center, kind: selectedTower, cooldown: 0, rangeLevel: 0, damageLevel: 0, rechargeLevel: 0 });
   setMessage(isTrap ? 'Ansa asetettu!' : 'Torni rakennettu!');
   updateUi();
 });
