@@ -44,10 +44,9 @@ canvas { display:block; width:100%; height:auto; cursor:crosshair; }
 h2 { font:600 20px 'Space Grotesk',sans-serif; margin-bottom:18px; }
 .tower-button { width:100%; display:flex; align-items:center; text-align:left; gap:11px; color:#f4f5ee; background:#223438; border:1px solid #45605c; border-radius:10px; padding:11px; cursor:pointer; }
 .tower-button.selected { border-color:#8bd2ab; box-shadow:0 0 0 2px #8bd2ab30; }
-.tower-button + .tower-button { margin-top:8px; }
+.tower-list { display:grid; grid-column:1/-1; gap:8px; }
 .tower-icon { display:grid; place-items:center; flex:none; width:38px; height:38px; border-radius:9px; background:#31534a; color:#a2e5bd; font-size:22px; }
 .tower-button strong,.tower-button small { display:block; }
-.tower-icon.trap-icon { background:#463b28; color:#ffd166; }
 .tower-button strong { font-size:13px; }
 .tower-button small { color:#a8b9b2; font-size:11px; margin-top:4px; }
 .key { margin-left:auto; color:#91b7a3; font-size:9px; font-weight:700; letter-spacing:.08em; }
@@ -81,5 +80,5 @@ button.secondary { color:#d2ded7; background:transparent; border:1px solid #4056
 .credit { color:#718780; font-size:10px; margin:auto 0 0; padding-top:18px; }
 @media (max-width:850px) { .game-shell{padding:22px 14px}.layout{grid-template-columns:1fr}.panel{display:grid;grid-template-columns:1fr 1fr;gap:10px}.panel h2,.rules,.enemy-types,.credit{grid-column:1/-1}.hint{min-height:0;margin:0;align-self:center}.primary,.secondary{margin:0!important} }
 @media (max-width:560px) { .menu-screen{margin:2vh auto;padding:22px 16px}.map-options{grid-template-columns:1fr}.map-preview{height:110px}.topbar{align-items:start;flex-direction:column}.header-actions{width:100%;align-items:stretch;flex-direction:column}.stats{width:100%;justify-content:space-between;gap:5px}.stats span{padding:8px 9px;font-size:12px}.panel{display:flex}.message{font-size:11px;max-width:95%;white-space:normal;text-align:center;width:max-content}.hint{min-height:0} }
-@media (min-width:561px) and (max-width:850px) { .tower-button + .tower-button { margin-top:0; } }
+@media (min-width:561px) and (max-width:850px) { .tower-list { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
 @media (max-width:850px) { .tower-details button + button { margin-top:6px!important; } }

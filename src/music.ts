@@ -1,6 +1,7 @@
 const tracks = [
   { title: 'Hotel California', source: new URL('./assets/background-music.ogg', import.meta.url).href },
   { title: 'Foggy Mountain Breakdown', source: new URL('./assets/foggy-mountain-breakdown.ogg', import.meta.url).href },
+  { title: 'Dueling Banjos', source: new URL('./assets/dueling-banjos.ogg', import.meta.url).href },
 ];
 
 const player = document.querySelector<HTMLAudioElement>('#background-music')!;

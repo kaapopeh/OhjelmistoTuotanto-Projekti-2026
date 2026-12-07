@@ -2,11 +2,14 @@ import type { Enemy, EnemyKind, Point, Projectile, Tower, TowerKind, TowerSpecia
 import { startMusic, stopMusic } from './music';
 
 const CELL_SIZE = 50;
-const TOWER_COST = 50;
-const TOWER_RANGE = 145;
-const TRAP_COST = 75;
-const TRAP_RANGE = 17;
-const TRAP_RECHARGE = 5;
+const TOWER_TYPES = {
+  basic: { name: 'Perustorni', cost: 50, range: 145, damage: 1, interval: 0.65, projectileSpeed: 260, color: '#9ce3b7', icon: '✦', role: 'Yleistorni' },
+  long: { name: 'Kaukotorni', cost: 60, range: 240, damage: 0.75, interval: 1.05, projectileSpeed: 360, color: '#8ec5ff', icon: '◎', role: 'Hakeutuvat ammukset' },
+  short: { name: 'Lähitorni', cost: 100, range: 85, damage: 3, interval: 1.05, projectileSpeed: 250, color: '#ffb067', icon: '✶', role: 'Suuri vahinko' },
+  trap: { name: 'Ansa', cost: 75, range: 17, damage: 0, interval: 5, projectileSpeed: 0, color: '#ffd166', icon: '▣', role: 'Vain radalle' },
+} satisfies Record<TowerKind, { name: string; cost: number; range: number; damage: number; interval: number; projectileSpeed: number; color: string; icon: string; role: string }>;
+const RETARGET_RANGE = 120;
+const FIRE_RATE_STEP = 0.15;
 const RANGE_STEP = 25;
 const RECHARGE_STEP = 1;
 const POISON_DURATION = 3;
@@ -16,12 +19,13 @@ const STAT_UPGRADES = {
   rangeLevel: { name: 'Kantama', effect: '+25', costs: [40, 65] },
   damageLevel: { name: 'Vahinko', effect: '+1', costs: [55, 85] },
   rechargeLevel: { name: 'Latausaika', effect: '−1 s', costs: [45, 70] },
+  fireRateLevel: { name: 'Laukaisuväli', effect: '−15 % perusvälistä', costs: [45, 75] },
 };
 const SPECIAL_UPGRADES = {
   pierce: { name: 'Läpäisy', effect: 'osuu myös yhteen takana olevaan viholliseen', cost: 90 },
   poison: { name: 'Myrkky', effect: '1 vahinko/s, 3 s', cost: 75 },
 };
-const statKeys = ['rangeLevel', 'damageLevel', 'rechargeLevel'] as const;
+const statKeys = ['rangeLevel', 'damageLevel', 'fireRateLevel', 'rechargeLevel'] as const;
 const specialKeys = ['pierce', 'poison'] as const satisfies readonly TowerSpecial[];
 type TowerStat = typeof statKeys[number];
 const PLACEMENT_HELP = 'Valitse rakennettava puolustus tai paina kentällä olevaa tornia tai ansaa.';
@@ -118,6 +122,7 @@ let enemiesSpawnedThisWave = 0;
 let waveOrder = BASE_WAVE_ORDER;
 let spawnTimer = 0;
 let mouseCell: Point | null = null;
+const towerButtons = new Map<TowerKind, HTMLButtonElement>();
 
 const ui = {
   menu: getElement<HTMLElement>('#map-menu'),
@@ -134,8 +139,7 @@ const ui = {
   waveProgress: getElement<HTMLProgressElement>('#wave-progress'),
   waveProgressLabel: getElement<HTMLElement>('#wave-progress-label'),
   message: getElement<HTMLElement>('#message'),
-  towerButton: getElement<HTMLButtonElement>('#tower-button'),
-  trapButton: getElement<HTMLButtonElement>('#trap-button'),
+  towerList: getElement<HTMLElement>('#tower-list'),
   towerDetails: getElement<HTMLElement>('#tower-details'),
   towerDetailsTitle: getElement<HTMLElement>('#tower-details-title'),
   towerStats: getElement<HTMLElement>('#tower-stats'),
@@ -143,6 +147,7 @@ const ui = {
   statButtons: {
     rangeLevel: getElement<HTMLButtonElement>('#upgrade-range'),
     damageLevel: getElement<HTMLButtonElement>('#upgrade-damage'),
+    fireRateLevel: getElement<HTMLButtonElement>('#upgrade-fire-rate'),
     rechargeLevel: getElement<HTMLButtonElement>('#upgrade-recharge'),
   },
   specialButtons: {
@@ -310,6 +315,7 @@ function draw(): void {
     context.stroke();
   }
   for (const tower of towers) {
+    const type = TOWER_TYPES[tower.kind];
     if (tower.kind === 'trap') {
       context.fillStyle = '#182e2b';
       context.fillRect(tower.x - 13, tower.y - 13, 26, 26);
@@ -325,19 +331,19 @@ function draw(): void {
     context.arc(tower.x, tower.y, 18, 0, Math.PI * 2);
     context.fillStyle = '#182e2b';
     context.fill();
-    context.strokeStyle = '#9ce3b7';
+    context.strokeStyle = type.color;
     context.lineWidth = 3;
     context.stroke();
-    context.fillStyle = '#9ce3b7';
+    context.fillStyle = type.color;
     context.font = 'bold 20px sans-serif';
     context.textAlign = 'center';
     context.textBaseline = 'middle';
-    context.fillText('✦', tower.x, tower.y);
+    context.fillText(type.icon, tower.x, tower.y);
   }
   for (const projectile of projectiles) {
     context.beginPath();
     context.arc(projectile.x, projectile.y, 5, 0, Math.PI * 2);
-    context.fillStyle = projectile.special === 'poison' ? '#b7ea7a' : '#ffe08a';
+    context.fillStyle = projectile.special === 'poison' ? '#b7ea7a' : projectile.color;
     context.fill();
   }
   for (const enemy of enemies) {
@@ -408,10 +414,20 @@ function draw(): void {
   }
 
   if (selectedTower && mouseCell && !isGameOver) {
+    const type = TOWER_TYPES[selectedTower];
+    const x = (mouseCell.x + 0.5) * CELL_SIZE;
+    const y = (mouseCell.y + 0.5) * CELL_SIZE;
+    const occupied = towers.some((tower) => tower.x === x && tower.y === y);
+    const correctTile = !occupied && isPathCell(mouseCell.x, mouseCell.y) === (selectedTower === 'trap');
+    const color = correctTile ? type.color : '#ff7668';
     context.beginPath();
-    context.arc(mouseCell.x * CELL_SIZE + 25, mouseCell.y * CELL_SIZE + 25, 18, 0, Math.PI * 2);
-    const correctTile = isPathCell(mouseCell.x, mouseCell.y) === (selectedTower === 'trap');
-    context.fillStyle = correctTile ? '#9ce3b744' : '#ff766866';
+    context.arc(x, y, type.range, 0, Math.PI * 2);
+    context.strokeStyle = `${color}88`;
+    context.lineWidth = 2;
+    context.stroke();
+    context.beginPath();
+    context.arc(x, y, 18, 0, Math.PI * 2);
+    context.fillStyle = `${color}55`;
     context.fill();
   }
 }
@@ -495,18 +511,23 @@ function moveEnemy(enemy: Enemy, deltaTime: number): void {
   }
 }
 
+function canTarget(enemy: Enemy): boolean {
+  return enemy.hp > 0 && enemy.segment < pathInPixels.length;
+}
+
+function findTarget(origin: Point, range: number): Enemy | null {
+  // Target the enemy furthest along the route within range.
+  return enemies.reduce<Enemy | null>((furthestAlong, enemy) => {
+    if (!canTarget(enemy) || Math.hypot(enemy.x - origin.x, enemy.y - origin.y) >= range) return furthestAlong;
+    return !furthestAlong || enemy.pathProgress > furthestAlong.pathProgress ? enemy : furthestAlong;
+  }, null);
+}
+
 function updateTowers(deltaTime: number): void {
   for (const tower of towers) {
     tower.cooldown -= deltaTime;
     if (tower.cooldown > 0) continue;
-    const range = towerRange(tower);
-    // Target the enemy furthest along the route within range.
-    const target = enemies.reduce<Enemy | null>((furthestAlong, enemy) => {
-      if (enemy.hp <= 0 || enemy.segment >= pathInPixels.length) return furthestAlong;
-      if (Math.hypot(enemy.x - tower.x, enemy.y - tower.y) >= range) return furthestAlong;
-      if (!furthestAlong || enemy.pathProgress > furthestAlong.pathProgress) return enemy;
-      return furthestAlong;
-    }, null);
+    const target = findTarget(tower, towerRange(tower));
     if (!target) continue;
     if (tower.kind === 'trap') {
       // The boss takes partial damage from traps instead of being caught instantly.
@@ -514,8 +535,13 @@ function updateTowers(deltaTime: number): void {
       tower.cooldown = trapRecharge(tower);
       continue;
     }
-    projectiles.push({ x: tower.x, y: tower.y, target, damage: 1 + tower.damageLevel, speed: 260, special: tower.special });
-    tower.cooldown = 0.65;
+    const type = TOWER_TYPES[tower.kind];
+    projectiles.push({
+      x: tower.x, y: tower.y, target,
+      damage: towerDamage(tower), speed: type.projectileSpeed, color: type.color,
+      canRetarget: tower.kind === 'long', special: tower.special,
+    });
+    tower.cooldown = fireInterval(tower);
   }
 }
 
@@ -525,9 +551,15 @@ function updateProjectiles(deltaTime: number): void {
       advancePiercingShot(projectile, projectile.through, deltaTime);
       continue;
     }
-    if (projectile.target.hp <= 0 || projectile.target.segment >= pathInPixels.length) {
-      projectile.hit = true;
-      continue;
+    if (!canTarget(projectile.target)) {
+      // A long-range round can acquire one new target while it is in flight.
+      const target = projectile.canRetarget ? findTarget(projectile, RETARGET_RANGE) : null;
+      if (!target) {
+        projectile.hit = true;
+        continue;
+      }
+      projectile.target = target;
+      projectile.canRetarget = false;
     }
     const dx = projectile.target.x - projectile.x;
     const dy = projectile.target.y - projectile.y;
@@ -650,6 +682,7 @@ function update(deltaTime: number): void {
     // Finish the wave after the last enemy has spawned and been resolved.
     if (isWaveRunning && enemiesToSpawn === 0 && enemies.length === 0) {
       isWaveRunning = false;
+      projectiles = [];
       const reward = Math.min(MAX_WAVE_REWARD, FIRST_WAVE_REWARD + (wave - 1) * WAVE_REWARD_STEP);
       const bonus = lives === livesAtWaveStart ? FLAWLESS_WAVE_BONUS : 0;
       gold += reward + bonus;
@@ -672,25 +705,34 @@ function frame(time: number): void {
 function selectTower(kind: TowerKind | null): void {
   if (kind) inspectTower(null);
   selectedTower = kind;
-  ui.towerButton.classList.toggle('selected', kind === 'basic');
-  ui.trapButton.classList.toggle('selected', kind === 'trap');
-  ui.towerButton.setAttribute('aria-pressed', String(kind === 'basic'));
-  ui.trapButton.setAttribute('aria-pressed', String(kind === 'trap'));
+  for (const [buttonKind, button] of towerButtons) {
+    const active = kind === buttonKind;
+    button.classList.toggle('selected', active);
+    button.setAttribute('aria-pressed', String(active));
+  }
   ui.selectionHelp.textContent = kind === 'trap'
     ? 'Aseta ansa vapaaseen ruutuun radalla.'
-    : kind === 'basic' ? 'Rakenna perustorni vapaaseen ruutuun radan ulkopuolelle.' : PLACEMENT_HELP;
+    : kind ? `Rakenna ${TOWER_TYPES[kind].name.toLowerCase()} vapaaseen ruutuun radan ulkopuolelle.` : PLACEMENT_HELP;
 }
 
 function towerCost(kind: TowerKind): number {
-  return kind === 'trap' ? TRAP_COST : TOWER_COST;
+  return TOWER_TYPES[kind].cost;
 }
 
 function towerRange(tower: Tower): number {
-  return tower.kind === 'trap' ? TRAP_RANGE : TOWER_RANGE + tower.rangeLevel * RANGE_STEP;
+  return TOWER_TYPES[tower.kind].range + tower.rangeLevel * RANGE_STEP;
+}
+
+function towerDamage(tower: Tower): number {
+  return TOWER_TYPES[tower.kind].damage + tower.damageLevel;
+}
+
+function fireInterval(tower: Tower): number {
+  return TOWER_TYPES[tower.kind].interval * (1 - tower.fireRateLevel * FIRE_RATE_STEP);
 }
 
 function trapRecharge(tower: Tower): number {
-  return TRAP_RECHARGE - tower.rechargeLevel * RECHARGE_STEP;
+  return TOWER_TYPES[tower.kind].interval - tower.rechargeLevel * RECHARGE_STEP;
 }
 
 function canUpgradeStat(tower: Tower, stat: TowerStat): boolean {
@@ -717,11 +759,11 @@ function inspectTower(tower: Tower | null): void {
   ui.towerDetails.hidden = tower === null;
   if (!tower) return;
   selectTower(null);
-  ui.towerDetailsTitle.textContent = tower.kind === 'trap' ? 'Ansa' : 'Perustorni';
+  ui.towerDetailsTitle.textContent = TOWER_TYPES[tower.kind].name;
   ui.sellTower.textContent = `Myy · +${saleRefund(tower)} kolikkoa`;
   ui.towerStats.textContent = tower.kind === 'trap'
     ? `Latausaika ${trapRecharge(tower)} s`
-    : `Kantama ${towerRange(tower)} · Vahinko ${1 + tower.damageLevel}`;
+    : `Kantama ${towerRange(tower)} · Vahinko ${towerDamage(tower).toLocaleString('fi-FI')} · Laukaisuväli ${fireInterval(tower).toFixed(2).replace('.', ',')} s`;
   for (const stat of statKeys) {
     const button = ui.statButtons[stat];
     const upgrade = STAT_UPGRADES[stat];
@@ -762,7 +804,7 @@ for (const special of specialKeys) {
   ui.specialButtons[special].addEventListener('click', () => {
     const tower = inspectedTower;
     const upgrade = SPECIAL_UPGRADES[special];
-    if (!tower || tower.kind !== 'basic' || tower.special || isGameOver || gold < upgrade.cost) return;
+    if (!tower || tower.kind === 'trap' || tower.special || isGameOver || gold < upgrade.cost) return;
     gold -= upgrade.cost;
     tower.special = special;
     inspectTower(tower);
@@ -783,12 +825,30 @@ ui.sellTower.addEventListener('click', () => {
   updateUi();
 });
 
-ui.towerButton.addEventListener('click', () => {
-  if (!isGameOver) selectTower(selectedTower === 'basic' ? null : 'basic');
-});
-ui.trapButton.addEventListener('click', () => {
-  if (!isGameOver) selectTower(selectedTower === 'trap' ? null : 'trap');
-});
+for (const kind of Object.keys(TOWER_TYPES) as TowerKind[]) {
+  const type = TOWER_TYPES[kind];
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'tower-button';
+  button.setAttribute('aria-pressed', 'false');
+  const icon = document.createElement('span');
+  icon.className = 'tower-icon';
+  icon.style.color = type.color;
+  icon.setAttribute('aria-hidden', 'true');
+  icon.textContent = type.icon;
+  const label = document.createElement('span');
+  const name = document.createElement('strong');
+  name.textContent = type.name;
+  const description = document.createElement('small');
+  description.textContent = `${type.cost} kolikkoa · ${type.role}`;
+  label.append(name, description);
+  button.append(icon, label);
+  button.addEventListener('click', () => {
+    if (!isGameOver) selectTower(selectedTower === kind ? null : kind);
+  });
+  towerButtons.set(kind, button);
+  ui.towerList.append(button);
+}
 
 function cellAtPointer(event: MouseEvent): Point {
   // Convert the displayed canvas position to a grid cell.
@@ -822,8 +882,8 @@ canvas.addEventListener('click', (event) => {
     return;
   }
   gold -= cost;
-  towers.push({ ...center, kind: selectedTower, cooldown: 0, rangeLevel: 0, damageLevel: 0, rechargeLevel: 0 });
-  setMessage(isTrap ? 'Ansa asetettu!' : 'Torni rakennettu!');
+  towers.push({ ...center, kind: selectedTower, cooldown: 0, rangeLevel: 0, damageLevel: 0, rechargeLevel: 0, fireRateLevel: 0 });
+  setMessage(`${TOWER_TYPES[selectedTower].name} rakennettu!`);
   updateUi();
 });
 
