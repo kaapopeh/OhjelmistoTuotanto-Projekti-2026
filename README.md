@@ -15,6 +15,8 @@ Asenna riippuvuudet kerran komennolla `npm install` ja käynnistä kehityspalvel
 5. Ensimmäisen aallon läpäisystä saa 20 kolikkoa. Palkkio kasvaa 5 kolikolla joka aallolla, ja aallosta ilman läpipääsyjä saa 10 lisäkolikkoa.
 6. Jos 10 vihollista pääsee maaliin, peli päättyy. **Aloita alusta** nollaa pelin. **Vaihda karttaa** vie takaisin karttavalintaan.
 
+Klikkaa kentälle rakennettua tornia tai ansaa nähdäksesi sen parannukset ja myyntihyvityksen. Myynnistä saa puolet alkuperäisestä ostohinnasta alaspäin pyöristettynä. Perustornin kantamaa ja vahinkoa voi parantaa kaksi kertaa, ja tornille voi valita joko läpäisyn tai myrkyn. Ansan parannukset lyhentävät latausaikaa.
+
 ## Projektin rakenne
 
 - `index.html` – sivun rakenne
