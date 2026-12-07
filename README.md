@@ -15,9 +15,11 @@ Asenna riippuvuudet kerran komennolla `npm install` ja käynnistä kehityspalvel
 5. Ensimmäisen aallon läpäisystä saa 15 kolikkoa. Palkkio kasvaa 2 kolikolla joka aallolla enintään 25 kolikkoon. Aallosta ilman läpipääsyjä saa 10 lisäkolikkoa.
 6. Jos 10 vihollista pääsee maaliin, peli päättyy. **Aloita alusta** nollaa pelin. **Vaihda karttaa** vie takaisin karttavalintaan.
 
+Joka viidennen aallon viimeinen vihollinen on **Bossi**. Sen peruskestävyys on 30 ja ansa tekee sille 4 vahinkoa. Bossi vapauttaa tuhoutuessaan kuusi vihollista, jotka jatkavat samasta kohdasta rataa.
+
 Klikkaa kentälle rakennettua tornia tai ansaa nähdäksesi sen parannukset ja myyntihyvityksen. Myynnistä saa puolet alkuperäisestä ostohinnasta alaspäin pyöristettynä. Perustornin kantamaa ja vahinkoa voi parantaa kaksi kertaa, ja tornille voi valita joko läpäisyn tai myrkyn. Ansan parannukset lyhentävät latausaikaa.
 
-Taustamusiikki alkaa, kun painat **Aloita peli**. Voit mykistää sen pelin sivupaneelista. Musiikki on muunnettu käyttäjän toimittamasta tiedostosta `07_hotelcalifornia.mid` selaimessa toistettavaan Ogg-muotoon.
+Taustamusiikki alkaa, kun painat **Aloita peli**. Sivupaneelista voi mykistää musiikin tai vaihtaa kappaleen. Kappaleet vuorottelevat automaattisesti. Ne on muunnettu käyttäjän toimittamista tiedostoista `07_hotelcalifornia.mid` ja `17_Foggy_Mountain_Breakdown.mid` Ogg-muotoon.
 
 ## Projektin rakenne
 

@@ -1,4 +1,5 @@
 import type { Enemy, EnemyKind, Point, Projectile, Tower, TowerKind, TowerSpecial } from './types';
+import { startMusic, stopMusic } from './music';
 
 const CELL_SIZE = 50;
 const TOWER_COST = 50;
@@ -29,6 +30,9 @@ const WAVE_REWARD_STEP = 2;
 const MAX_WAVE_REWARD = 25;
 const FLAWLESS_WAVE_BONUS = 10;
 const REGENERATION_RATE = 0.6;
+const BOSS_WAVE_INTERVAL = 5;
+const BOSS_REINFORCEMENT_COUNT = 6;
+const BOSS_TRAP_DAMAGE = 4;
 const ENEMY_PROFILES = {
   runner: { name: 'Kiitäjä', speed: 78, health: 1, reward: 8, mark: '◆', color: '#ffd166', info: 'Liikkuu nopeasti ja kestää vähän osumia.' },
   agent: { name: 'Vakooja', speed: 48, health: 2, reward: 12, mark: '●', color: '#e47768', info: 'Tavallinen vihollinen.' },
@@ -36,8 +40,10 @@ const ENEMY_PROFILES = {
   regenerator: { name: 'Parantuja', speed: 39, health: 4, reward: 14, mark: '+', color: '#7de4a9', info: 'Aallosta 2 alkaen. Palauttaa 0,6 kestävyyttä sekunnissa, kun myrkky ei vaikuta.' },
   splitter: { name: 'Jakautuja', speed: 36, health: 4, reward: 12, mark: 'Ⅱ', color: '#eab7ff', info: 'Aallosta 4 alkaen. Jakautuu tuhoutuessaan kahdeksi sirpaleeksi.' },
   fragment: { name: 'Sirpale', speed: 58, health: 1, reward: 4, mark: '•', color: '#eab7ff', info: 'Syntyy jakautujasta. Liikkuu nopeasti ja kestää vähän osumia.' },
+  boss: { name: 'Bossi', speed: 24, health: 30, reward: 24, mark: 'B', color: '#ffac79', info: 'Joka viidennen aallon lopussa. Ansa tekee 4 vahinkoa. Tuhoutuessaan vapauttaa kuusi vihollista.' },
 };
 const BASE_WAVE_ORDER: readonly EnemyKind[] = ['runner', 'agent', 'armored'];
+const BOSS_REINFORCEMENTS: readonly EnemyKind[] = [...BASE_WAVE_ORDER, 'regenerator'];
 const canvas = getElement<HTMLCanvasElement>('#game');
 const context = getCanvasContext(canvas);
 
@@ -147,17 +153,7 @@ const ui = {
   waveButton: getElement<HTMLButtonElement>('#wave-button'),
   selectionHelp: getElement<HTMLElement>('#selection-help'),
   resetButton: getElement<HTMLButtonElement>('#reset-button'),
-  music: getElement<HTMLAudioElement>('#background-music'),
-  musicToggle: getElement<HTMLButtonElement>('#music-toggle'),
 };
-
-ui.music.volume = 0.25;
-
-function playBackgroundMusic(): void {
-  void ui.music.play().catch(() => {
-    // Audio errors should not prevent the game from starting.
-  });
-}
 
 function toPathPixels(mapPath: Point[]): Point[] {
   // Place each waypoint at the centre of its tile.
@@ -245,14 +241,13 @@ function startSelectedMap(): void {
   ui.menu.hidden = true;
   ui.gameScreen.hidden = false;
   isGameActive = true;
-  if (!ui.music.muted) playBackgroundMusic();
+  startMusic();
   setMessage(`${currentMap.name} valittu. Rakenna puolustuksesi ja aloita aalto.`);
   draw();
 }
 
 function returnToMapMenu(): void {
-  ui.music.pause();
-  ui.music.currentTime = 0;
+  stopMusic();
   inspectTower(null);
   isGameActive = false;
   isWaveRunning = false;
@@ -387,7 +382,8 @@ function draw(): void {
     } else {
       const profile = ENEMY_PROFILES[enemy.kind];
       context.beginPath();
-      context.arc(0, 0, enemy.kind === 'fragment' ? 6 : 11, 0, Math.PI * 2);
+      const radius = enemy.kind === 'boss' ? 17 : enemy.kind === 'fragment' ? 6 : 11;
+      context.arc(0, 0, radius, 0, Math.PI * 2);
       context.fillStyle = '#26323a';
       context.fill();
       context.strokeStyle = profile.color;
@@ -402,10 +398,12 @@ function draw(): void {
 
     const healthColor = enemy.kind === 'runner' ? '#ffd166'
       : enemy.kind === 'armored' ? '#aab7ff' : '#a8ed9d';
+    const healthBarWidth = enemy.kind === 'boss' ? 34 : 22;
+    const healthBarY = enemy.kind === 'boss' ? -23 : -17;
     context.fillStyle = '#252a33';
-    context.fillRect(-11, -17, 22, 3);
+    context.fillRect(-healthBarWidth / 2, healthBarY, healthBarWidth, 3);
     context.fillStyle = healthColor;
-    context.fillRect(-11, -17, 22 * Math.max(0, enemy.hp / enemy.maxHp), 3);
+    context.fillRect(-healthBarWidth / 2, healthBarY, healthBarWidth * Math.max(0, enemy.hp / enemy.maxHp), 3);
     context.restore();
   }
 
@@ -436,21 +434,23 @@ function startWave(): void {
   if (!isGameActive || isWaveRunning || isGameOver) return;
   wave += 1;
   livesAtWaveStart = lives; // Used to check for a flawless wave.
-  waveEnemyCount = 5 + wave * 2;
+  const bossWave = wave % BOSS_WAVE_INTERVAL === 0;
+  waveEnemyCount = 5 + wave * 2 + Number(bossWave);
   enemiesToSpawn = waveEnemyCount;
   enemiesSpawnedThisWave = 0;
   waveOrder = wave >= 4 ? [...BASE_WAVE_ORDER, 'regenerator', 'splitter']
     : wave >= 2 ? [...BASE_WAVE_ORDER, 'regenerator'] : BASE_WAVE_ORDER;
   spawnTimer = 0;
   isWaveRunning = true;
-  setMessage(`Aalto ${wave} lähestyy!`);
+  setMessage(bossWave ? `Aalto ${wave} · Bossi saapuu viimeisenä!` : `Aalto ${wave} lähestyy!`);
   updateUi();
 }
 
 function spawnEnemy(): void {
   const start = pathInPixels[0];
   if (!start) return;
-  const kind = waveOrder[enemiesSpawnedThisWave % waveOrder.length] ?? 'agent';
+  const isBoss = wave % BOSS_WAVE_INTERVAL === 0 && enemiesToSpawn === 1;
+  const kind = isBoss ? 'boss' : waveOrder[enemiesSpawnedThisWave % waveOrder.length] ?? 'agent';
   enemiesSpawnedThisWave += 1;
   enemies.push(createEnemy(kind, start));
 }
@@ -509,8 +509,8 @@ function updateTowers(deltaTime: number): void {
     }, null);
     if (!target) continue;
     if (tower.kind === 'trap') {
-      // The trap catches one enemy immediately, then recharges.
-      target.hp = 0;
+      // The boss takes partial damage from traps instead of being caught instantly.
+      target.hp -= target.kind === 'boss' ? BOSS_TRAP_DAMAGE : target.hp;
       tower.cooldown = trapRecharge(tower);
       continue;
     }
@@ -579,19 +579,34 @@ function advancePiercingShot(projectile: Projectile, through: NonNullable<Projec
   projectile.hit = through.remaining <= 0;
 }
 
+function spawnFromEnemy(kind: EnemyKind, parent: Enemy, speedOffset: number): Enemy {
+  const { x, y, segment, progress, pathProgress } = parent;
+  const enemy = createEnemy(kind, { x, y });
+  return { ...enemy, segment, progress, pathProgress, speed: enemy.speed + speedOffset };
+}
+
+function bossReinforcements(boss: Enemy): Enemy[] {
+  const options = [...BOSS_REINFORCEMENTS];
+  return Array.from({ length: BOSS_REINFORCEMENT_COUNT }, (_, index) => {
+    // Draw without replacement until each reinforcement type has appeared.
+    if (options.length === 0) options.push(...BOSS_REINFORCEMENTS);
+    const [kind = 'agent'] = options.splice(Math.floor(Math.random() * options.length), 1);
+    return spawnFromEnemy(kind, boss, index * 3 - 7);
+  });
+}
+
 function resolveEnemies(): void {
-  const fragments: Enemy[] = [];
+  const reinforcements: Enemy[] = [];
   for (const enemy of enemies) {
     if (enemy.hp <= 0) {
       gold += enemy.reward;
       enemy.dead = true;
       if (enemy.kind === 'splitter') {
-        // Both fragments continue from the parent's current position on the route.
-        const { x, y, segment, progress, pathProgress } = enemy;
         for (const speedOffset of [-6, 6]) {
-          const fragment = createEnemy('fragment', { x, y });
-          fragments.push({ ...fragment, segment, progress, pathProgress, speed: fragment.speed + speedOffset });
+          reinforcements.push(spawnFromEnemy('fragment', enemy, speedOffset));
         }
+      } else if (enemy.kind === 'boss') {
+        reinforcements.push(...bossReinforcements(enemy));
       }
     } else if (enemy.segment >= pathInPixels.length) {
       lives = Math.max(0, lives - 1);
@@ -604,8 +619,8 @@ function resolveEnemies(): void {
     }
   }
   enemies = enemies.filter((enemy) => !enemy.dead);
-  waveEnemyCount += fragments.length;
-  enemies.push(...fragments);
+  waveEnemyCount += reinforcements.length;
+  enemies.push(...reinforcements);
 }
 
 function update(deltaTime: number): void {
@@ -823,11 +838,6 @@ ui.playButton.addEventListener('click', startSelectedMap);
 ui.menuButton.addEventListener('click', returnToMapMenu);
 ui.waveButton.addEventListener('click', startWave);
 ui.resetButton.addEventListener('click', resetCurrentGame);
-ui.musicToggle.addEventListener('click', () => {
-  ui.music.muted = !ui.music.muted;
-  ui.musicToggle.setAttribute('aria-pressed', String(ui.music.muted));
-  if (!ui.music.muted && isGameActive) playBackgroundMusic();
-});
 
 const enemyGuide = getElement<HTMLUListElement>('#enemy-guide');
 for (const profile of Object.values(ENEMY_PROFILES)) {
