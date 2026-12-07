@@ -17,6 +17,8 @@ Asenna riippuvuudet kerran komennolla `npm install` ja käynnistä kehityspalvel
 
 Klikkaa kentälle rakennettua tornia tai ansaa nähdäksesi sen parannukset ja myyntihyvityksen. Myynnistä saa puolet alkuperäisestä ostohinnasta alaspäin pyöristettynä. Perustornin kantamaa ja vahinkoa voi parantaa kaksi kertaa, ja tornille voi valita joko läpäisyn tai myrkyn. Ansan parannukset lyhentävät latausaikaa.
 
+Taustamusiikki alkaa, kun painat **Aloita peli**. Voit mykistää sen pelin sivupaneelista. Musiikki on muunnettu käyttäjän toimittamasta tiedostosta `07_hotelcalifornia.mid` selaimessa toistettavaan Ogg-muotoon.
+
 ## Projektin rakenne
 
 - `index.html` – sivun rakenne

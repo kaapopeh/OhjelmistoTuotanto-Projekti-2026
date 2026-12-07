@@ -119,6 +119,7 @@
               <span id="wave-progress-label"></span>
               <progress id="wave-progress" value="0" max="1"></progress>
             </label>
+            <button id="music-toggle" class="secondary music-button" type="button" aria-pressed="false">Mykistä musiikki</button>
             <div class="rules">
               <h3>Pelin tavoite</h3>
               <p>Estä vihollisia pääsemästä reitin loppuun. Jokainen läpi päässyt vähentää elämiä yhdellä.</p>
@@ -135,6 +136,7 @@
         </div>
       </section>
     </main>
+    <audio id="background-music" src="/src/assets/background-music.ogg" preload="none" loop></audio>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
