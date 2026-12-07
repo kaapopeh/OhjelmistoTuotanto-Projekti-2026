@@ -19,7 +19,7 @@ Joka viidennen aallon viimeinen vihollinen on **Bossi**. Sen peruskestävyys on 
 
 Klikkaa kentälle rakennettua tornia tai ansaa nähdäksesi sen parannukset ja myyntihyvityksen. Myynnistä saa puolet alkuperäisestä ostohinnasta alaspäin pyöristettynä. Ampuvien tornien kantamaa, vahinkoa ja laukaisunopeutta voi parantaa kaksi kertaa, ja tornille voi valita joko läpäisyn tai myrkyn. Ansan parannukset lyhentävät latausaikaa.
 
-Taustamusiikki alkaa, kun painat **Aloita peli**. Sivupaneelista voi mykistää musiikin tai vaihtaa kappaleen. Kappaleet vuorottelevat automaattisesti. Ne on muunnettu käyttäjän toimittamista tiedostoista `07_hotelcalifornia.mid` ja `17_Foggy_Mountain_Breakdown.mid` Ogg-muotoon.
+Taustamusiikki alkaa, kun painat **Aloita peli**. Sivupaneelista voi mykistää musiikin tai vaihtaa kappaleen. Kappaleet soivat vuorotellen. Ne on muunnettu käyttäjän toimittamista MIDI-tiedostoista Ogg-muotoon: `07_hotelcalifornia.mid`, `17_Foggy_Mountain_Breakdown.mid` ja `12_Dueling_Banjos.mid`.
 
 ## Projektin rakenne
 
