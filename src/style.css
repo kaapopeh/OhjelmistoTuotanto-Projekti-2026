@@ -52,6 +52,9 @@ h2 { font:600 20px 'Space Grotesk',sans-serif; margin-bottom:18px; }
 .tower-button small { color:#a8b9b2; font-size:11px; margin-top:4px; }
 .key { margin-left:auto; color:#91b7a3; font-size:9px; font-weight:700; letter-spacing:.08em; }
 .hint { color:#aab9b4; font-size:12px; line-height:1.55; min-height:54px; margin:12px 2px 17px; }
+.tower-details { grid-column:1/-1; margin-bottom:12px; padding:12px; border:1px solid #405653; border-radius:10px; }
+.tower-details h3 { margin:0 0 8px; font-size:15px; }
+.tower-details button { width:100%; }
 button.primary,button.secondary { border-radius:9px; padding:12px; font:600 13px 'DM Sans',sans-serif; cursor:pointer; }
 button.primary { color:#102219; background:#8bd2ab; border:0; }
 button.primary:hover { background:#a2e5bd; }
