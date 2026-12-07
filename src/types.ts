@@ -15,7 +15,7 @@ export interface Tower extends Point {
   special?: TowerSpecial;
 }
 
-export type EnemyKind = 'runner' | 'agent' | 'armored';
+export type EnemyKind = 'runner' | 'agent' | 'armored' | 'regenerator' | 'splitter' | 'fragment';
 
 export interface Enemy extends Point {
   kind: EnemyKind;

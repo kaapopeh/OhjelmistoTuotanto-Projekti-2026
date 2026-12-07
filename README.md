@@ -11,7 +11,7 @@ Asenna riippuvuudet kerran komennolla `npm install` ja käynnistä kehityspalvel
 1. Valitse aloitusvalikosta **Kiemurteleva rata**, **Pitkä rata**, **Oikopolku** tai **Siksakrata** ja paina **Aloita peli**.
 2. Sijoita **Perustorni** vapaaseen ruutuun radan ulkopuolelle 50 kolikolla. **Ansa** maksaa 75 kolikkoa ja käy vain radalle. Se nappaa yhden kohdalleen tulevan vihollisen ja latautuu viisi sekuntia.
 3. Paina **Aloita aalto**. Etenemispalkki näyttää, montako vihollista on torjuttu tai päässyt maaliin. Seuraavan aallon voi aloittaa, kun kaikki ovat poistuneet kentältä.
-4. Torjutusta kiitäjästä saa 8, vakoojasta 12 ja panssaroidusta vihollisesta 16 kolikkoa. Maaliin päässeestä vihollisesta ei saa kolikoita.
+4. Vihollisesta saatava palkkio riippuu sen tyypistä. Maaliin päässeestä vihollisesta ei saa kolikoita. **Viholliset**-valikosta näet kaikkien tyyppien perusarvot ja kyvyt. Parantuja tulee mukaan aallossa 2 ja Jakautuja aallossa 4.
 5. Ensimmäisen aallon läpäisystä saa 15 kolikkoa. Palkkio kasvaa 2 kolikolla joka aallolla enintään 25 kolikkoon. Aallosta ilman läpipääsyjä saa 10 lisäkolikkoa.
 6. Jos 10 vihollista pääsee maaliin, peli päättyy. **Aloita alusta** nollaa pelin. **Vaihda karttaa** vie takaisin karttavalintaan.
 

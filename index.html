@@ -125,12 +125,11 @@
               <p>Saat kolikoita torjutuista vihollisista ja läpäistyistä aalloista. Jos yksikään vihollinen ei pääse läpi, saat 10 lisäkolikkoa.</p>
               <p>Ansa nappaa yhden kohdalleen tulevan vihollisen ja latautuu 5 sekuntia.</p>
             </div>
-            <div class="enemy-types" aria-label="Vihollistyypit">
-              <h3>Vihollistyypit</h3>
-              <p><span class="enemy-mark runner-mark">◆</span><strong>Kiitäjä</strong> – nopea · 8 kolikkoa</p>
-              <p><span class="enemy-mark agent-mark">●</span><strong>Vakooja</strong> – tavallinen · 12 kolikkoa</p>
-              <p><span class="enemy-mark armored-mark">■</span><strong>Panssaroitu</strong> – kestävä · 16 kolikkoa</p>
-            </div>
+            <details class="enemy-types">
+              <summary>Viholliset</summary>
+              <p>Alla näkyvät perusarvot. Nopeus ja kestävyys kasvavat aaltojen edetessä.</p>
+              <ul id="enemy-guide"></ul>
+            </details>
             <p class="credit">Prototyyppi · HTML, CSS ja TypeScript</p>
           </aside>
         </div>
