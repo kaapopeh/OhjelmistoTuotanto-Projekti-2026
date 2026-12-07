@@ -28,12 +28,16 @@ const FIRST_WAVE_REWARD = 15;
 const WAVE_REWARD_STEP = 2;
 const MAX_WAVE_REWARD = 25;
 const FLAWLESS_WAVE_BONUS = 10;
-const ENEMY_PROFILES: Record<EnemyKind, { name: string; speed: number; health: number; reward: number }> = {
-  runner: { name: 'Kiitäjä', speed: 78, health: 1, reward: 8 },
-  agent: { name: 'Vakooja', speed: 48, health: 2, reward: 12 },
-  armored: { name: 'Panssaroitu', speed: 30, health: 5, reward: 16 },
+const REGENERATION_RATE = 0.6;
+const ENEMY_PROFILES = {
+  runner: { name: 'Kiitäjä', speed: 78, health: 1, reward: 8, mark: '◆', color: '#ffd166', info: 'Liikkuu nopeasti ja kestää vähän osumia.' },
+  agent: { name: 'Vakooja', speed: 48, health: 2, reward: 12, mark: '●', color: '#e47768', info: 'Tavallinen vihollinen.' },
+  armored: { name: 'Panssaroitu', speed: 30, health: 5, reward: 16, mark: '■', color: '#aab7ff', info: 'Liikkuu hitaasti ja kestää monta osumaa.' },
+  regenerator: { name: 'Parantuja', speed: 39, health: 4, reward: 14, mark: '+', color: '#7de4a9', info: 'Aallosta 2 alkaen. Palauttaa 0,6 kestävyyttä sekunnissa, kun myrkky ei vaikuta.' },
+  splitter: { name: 'Jakautuja', speed: 36, health: 4, reward: 12, mark: 'Ⅱ', color: '#eab7ff', info: 'Aallosta 4 alkaen. Jakautuu tuhoutuessaan kahdeksi sirpaleeksi.' },
+  fragment: { name: 'Sirpale', speed: 58, health: 1, reward: 4, mark: '•', color: '#eab7ff', info: 'Syntyy jakautujasta. Liikkuu nopeasti ja kestää vähän osumia.' },
 };
-const ENEMY_WAVE_ORDER: EnemyKind[] = ['runner', 'agent', 'armored'];
+const BASE_WAVE_ORDER: readonly EnemyKind[] = ['runner', 'agent', 'armored'];
 const canvas = getElement<HTMLCanvasElement>('#game');
 const context = getCanvasContext(canvas);
 
@@ -65,6 +69,25 @@ const maps: GameMap[] = [
       { x: 13, y: 1 }, { x: 15, y: 1 },
     ],
   },
+  {
+    id: 'shortcut',
+    name: 'Oikopolku',
+    description: 'Vaikea',
+    path: [
+      { x: 0, y: 5 }, { x: 4, y: 5 }, { x: 4, y: 3 },
+      { x: 10, y: 3 }, { x: 10, y: 6 }, { x: 15, y: 6 },
+    ],
+  },
+  {
+    id: 'switchback',
+    name: 'Siksakrata',
+    description: 'Normaali',
+    path: [
+      { x: 0, y: 7 }, { x: 3, y: 7 }, { x: 3, y: 3 }, { x: 6, y: 3 },
+      { x: 6, y: 6 }, { x: 9, y: 6 }, { x: 9, y: 2 },
+      { x: 12, y: 2 }, { x: 12, y: 4 }, { x: 15, y: 4 },
+    ],
+  },
 ];
 let currentMap = maps[0]!;
 let selectedMap: GameMap | null = null;
@@ -86,6 +109,7 @@ let lastFrameTime = 0;
 let enemiesToSpawn = 0;
 let waveEnemyCount = 0;
 let enemiesSpawnedThisWave = 0;
+let waveOrder = BASE_WAVE_ORDER;
 let spawnTimer = 0;
 let mouseCell: Point | null = null;
 
@@ -337,7 +361,7 @@ function draw(): void {
       context.fillRect(-6, -4, 12, 8);
       context.fillStyle = '#dce3ff';
       context.fillRect(-3, -2, 6, 4);
-    } else {
+    } else if (enemy.kind === 'agent') {
       context.beginPath();
       context.arc(0, 0, 9, 0, Math.PI * 2);
       context.fillStyle = '#e47768';
@@ -347,6 +371,20 @@ function draw(): void {
       context.fillStyle = '#fff2dc';
       context.fillRect(-4, -3, 2, 2);
       context.fillRect(2, -3, 2, 2);
+    } else {
+      const profile = ENEMY_PROFILES[enemy.kind];
+      context.beginPath();
+      context.arc(0, 0, enemy.kind === 'fragment' ? 6 : 11, 0, Math.PI * 2);
+      context.fillStyle = '#26323a';
+      context.fill();
+      context.strokeStyle = profile.color;
+      context.lineWidth = 2;
+      context.stroke();
+      context.fillStyle = profile.color;
+      context.font = 'bold 15px sans-serif';
+      context.textAlign = 'center';
+      context.textBaseline = 'middle';
+      context.fillText(profile.mark, 0, 0);
     }
 
     const healthColor = enemy.kind === 'runner' ? '#ffd166'
@@ -388,6 +426,8 @@ function startWave(): void {
   waveEnemyCount = 5 + wave * 2;
   enemiesToSpawn = waveEnemyCount;
   enemiesSpawnedThisWave = 0;
+  waveOrder = wave >= 4 ? [...BASE_WAVE_ORDER, 'regenerator', 'splitter']
+    : wave >= 2 ? [...BASE_WAVE_ORDER, 'regenerator'] : BASE_WAVE_ORDER;
   spawnTimer = 0;
   isWaveRunning = true;
   setMessage(`Aalto ${wave} lähestyy!`);
@@ -397,14 +437,18 @@ function startWave(): void {
 function spawnEnemy(): void {
   const start = pathInPixels[0];
   if (!start) return;
-  const kind = ENEMY_WAVE_ORDER[enemiesSpawnedThisWave % ENEMY_WAVE_ORDER.length] ?? 'agent';
+  const kind = waveOrder[enemiesSpawnedThisWave % waveOrder.length] ?? 'agent';
+  enemiesSpawnedThisWave += 1;
+  enemies.push(createEnemy(kind, start));
+}
+
+function createEnemy(kind: EnemyKind, position: Point): Enemy {
   const profile = ENEMY_PROFILES[kind];
   // Each enemy type gains one health point every other wave.
   const waveScaling = Math.floor((wave - 1) / 2);
   const health = profile.health + waveScaling;
-  enemiesSpawnedThisWave += 1;
-  enemies.push({
-    ...start,
+  return {
+    ...position,
     kind,
     segment: 1,
     progress: 0,
@@ -413,7 +457,7 @@ function spawnEnemy(): void {
     maxHp: health,
     speed: profile.speed + wave * 2,
     reward: profile.reward,
-  });
+  };
 }
 
 function moveEnemy(enemy: Enemy, deltaTime: number): void {
@@ -523,10 +567,19 @@ function advancePiercingShot(projectile: Projectile, through: NonNullable<Projec
 }
 
 function resolveEnemies(): void {
+  const fragments: Enemy[] = [];
   for (const enemy of enemies) {
     if (enemy.hp <= 0) {
       gold += enemy.reward;
       enemy.dead = true;
+      if (enemy.kind === 'splitter') {
+        // Both fragments continue from the parent's current position on the route.
+        const { x, y, segment, progress, pathProgress } = enemy;
+        for (const speedOffset of [-6, 6]) {
+          const fragment = createEnemy('fragment', { x, y });
+          fragments.push({ ...fragment, segment, progress, pathProgress, speed: fragment.speed + speedOffset });
+        }
+      }
     } else if (enemy.segment >= pathInPixels.length) {
       lives = Math.max(0, lives - 1);
       enemy.dead = true;
@@ -538,6 +591,8 @@ function resolveEnemies(): void {
     }
   }
   enemies = enemies.filter((enemy) => !enemy.dead);
+  waveEnemyCount += fragments.length;
+  enemies.push(...fragments);
 }
 
 function update(deltaTime: number): void {
@@ -555,6 +610,8 @@ function update(deltaTime: number): void {
         const poisonTime = Math.min(deltaTime, enemy.poisonRemaining);
         enemy.hp -= poisonTime;
         enemy.poisonRemaining -= poisonTime;
+      } else if (enemy.kind === 'regenerator' && enemy.hp > 0) {
+        enemy.hp = Math.min(enemy.maxHp, enemy.hp + REGENERATION_RATE * deltaTime);
       }
       if (enemy.hp > 0) moveEnemy(enemy, deltaTime);
     }
@@ -753,6 +810,20 @@ ui.playButton.addEventListener('click', startSelectedMap);
 ui.menuButton.addEventListener('click', returnToMapMenu);
 ui.waveButton.addEventListener('click', startWave);
 ui.resetButton.addEventListener('click', resetCurrentGame);
+
+const enemyGuide = getElement<HTMLUListElement>('#enemy-guide');
+for (const profile of Object.values(ENEMY_PROFILES)) {
+  const entry = document.createElement('li');
+  const title = document.createElement('strong');
+  title.style.color = profile.color;
+  title.textContent = `${profile.mark} ${profile.name}`;
+  const stats = document.createElement('span');
+  stats.textContent = `Kestävyys ${profile.health} · Nopeus ${profile.speed} · ${profile.reward} kolikkoa`;
+  const info = document.createElement('span');
+  info.textContent = profile.info;
+  entry.append(title, stats, info);
+  enemyGuide.append(entry);
+}
 
 updateUi();
 requestAnimationFrame(frame);

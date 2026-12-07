@@ -43,6 +43,26 @@
             </span>
             <span class="map-check" aria-hidden="true">✓</span>
           </button>
+          <button class="map-card" type="button" data-map="shortcut" aria-pressed="false">
+            <svg class="map-preview" viewBox="0 0 160 100" role="img" aria-label="Oikopolun reitti">
+              <path class="preview-track" d="M5 55 H45 V35 H105 V65 H155" />
+              <path class="preview-center" d="M5 55 H45 V35 H105 V65 H155" />
+              <circle class="preview-start" cx="5" cy="55" r="4" />
+              <circle class="preview-end" cx="155" cy="65" r="5" />
+            </svg>
+            <span class="map-copy"><strong>Oikopolku</strong><small>Vaikea</small></span>
+            <span class="map-check" aria-hidden="true">✓</span>
+          </button>
+          <button class="map-card" type="button" data-map="switchback" aria-pressed="false">
+            <svg class="map-preview" viewBox="0 0 160 100" role="img" aria-label="Siksakradan reitti">
+              <path class="preview-track" d="M5 75 H35 V35 H65 V65 H95 V25 H125 V45 H155" />
+              <path class="preview-center" d="M5 75 H35 V35 H65 V65 H95 V25 H125 V45 H155" />
+              <circle class="preview-start" cx="5" cy="75" r="4" />
+              <circle class="preview-end" cx="155" cy="45" r="5" />
+            </svg>
+            <span class="map-copy"><strong>Siksakrata</strong><small>Normaali</small></span>
+            <span class="map-check" aria-hidden="true">✓</span>
+          </button>
         </div>
         <p id="map-help" class="menu-hint" aria-live="polite">Valitse kartta nähdäksesi sen tiedot.</p>
         <button id="play-button" class="primary play-button" type="button" disabled>Aloita peli</button>
@@ -105,12 +125,11 @@
               <p>Saat kolikoita torjutuista vihollisista ja läpäistyistä aalloista. Jos yksikään vihollinen ei pääse läpi, saat 10 lisäkolikkoa.</p>
               <p>Ansa nappaa yhden kohdalleen tulevan vihollisen ja latautuu 5 sekuntia.</p>
             </div>
-            <div class="enemy-types" aria-label="Vihollistyypit">
-              <h3>Vihollistyypit</h3>
-              <p><span class="enemy-mark runner-mark">◆</span><strong>Kiitäjä</strong> – nopea · 8 kolikkoa</p>
-              <p><span class="enemy-mark agent-mark">●</span><strong>Vakooja</strong> – tavallinen · 12 kolikkoa</p>
-              <p><span class="enemy-mark armored-mark">■</span><strong>Panssaroitu</strong> – kestävä · 16 kolikkoa</p>
-            </div>
+            <details class="enemy-types">
+              <summary>Viholliset</summary>
+              <p>Alla näkyvät perusarvot. Nopeus ja kestävyys kasvavat aaltojen edetessä.</p>
+              <ul id="enemy-guide"></ul>
+            </details>
             <p class="credit">Prototyyppi · HTML, CSS ja TypeScript</p>
           </aside>
         </div>
